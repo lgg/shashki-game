@@ -165,38 +165,84 @@
   if(new URLSearchParams(location.search).has("test")){try{$("notice").textContent="Self-test: "+JSON.stringify(E.tests())}catch(e){$("notice").textContent="Self-test failed: "+e.message}}
 })((function createEngine() {
   const C={W:420,H:720,playerY:525,playerLength:56,minLanes:3,maxLanes:12,defaultMax:6,minGap:335,maxSpeed:455};
-  const profiles={easy:{density:.45,growth:.24,gap:410,jitter:75,speed:210,max:330,accel:1.1,turns:[-1,0,0,1],force:0},normal:{density:.76,growth:.20,gap:355,jitter:40,speed:275,max:410,accel:1.6,turns:[-1,-1,0,1,1],force:.55},hard:{density:.95,growth:.05,gap:335,jitter:20,speed:330,max:455,accel:2.1,turns:[-1,-1,1,1],force:.96}};
+  const profiles={easy:{count:1.55,speed:210,max:330,accel:1.1},normal:{count:2.55,speed:280,max:410,accel:1.6},hard:{count:4.15,speed:335,max:475,accel:2.2}};
   const cars=[
-    {id:"compact",name:"City Compact",style:"Компакт",width:.60,length:64,move:.17,drift:.47,hp:3,color:"#c9d0d6"},
-    {id:"sedan",name:"Street 2170",style:"Седан · 2170",width:.68,length:76,move:.19,drift:.50,hp:3,color:"#252a33"},
-    {id:"sport",name:"Sport V8",style:"Спортседан",width:.71,length:78,move:.16,drift:.46,hp:3,color:"#597e9a"},
-    {id:"suv",name:"Box 63",style:"Внедорожник",width:.78,length:84,move:.23,drift:.54,hp:4,color:"#c7b9a2"}
+    {id:"compact",name:"City Compact",style:"Компакт",width:.60,length:64,move:.17,drift:.47,hp:3,color:"#a6b0bd"},
+    {id:"sedan",name:"Priora · 2170",style:"Седан",width:.68,length:76,move:.19,drift:.50,hp:3,color:"#23282c"},
+    {id:"granta",name:"Granta · 2190",style:"Седан",width:.68,length:74,move:.18,drift:.49,hp:3,color:"#e5e8e8"},
+    {id:"sport",name:"M5 · F90",style:"Спортседан",width:.71,length:81,move:.16,drift:.46,hp:3,color:"#334b68"},
+    {id:"suv",name:"G-Class · 63",style:"Внедорожник",width:.78,length:84,move:.23,drift:.54,hp:4,color:"#22252a"},
+    {id:"cyber",name:"Cybertruck",style:"Электропикап",width:.81,length:92,move:.23,drift:.54,hp:4,color:"#b9c3c6"},
+    {id:"porsche",name:"911 · GT",style:"Спорткупе",width:.70,length:75,move:.15,drift:.45,hp:3,color:"#b9bdc1"},
+    {id:"ferrari",name:"F8 · Rosso",style:"Суперкар",width:.72,length:77,move:.16,drift:.45,hp:3,color:"#d62a37"},
+    {id:"gtr",name:"GT-R · R35",style:"Спорткупе",width:.73,length:80,move:.16,drift:.47,hp:3,color:"#e8e8e1"},
+    {id:"supra",name:"Supra · A90",style:"Спорткупе",width:.70,length:75,move:.16,drift:.46,hp:3,color:"#d3a13a"},
+    {id:"van",name:"Газель · 3302",style:"Фургон",width:.79,length:100,move:.23,drift:.54,hp:4,color:"#e3e1d8"}
   ];
   const paints=[{id:"stock",name:"Заводской",price:0,color:null},{id:"black",name:"Чёрный",price:0,color:"#252a33"},{id:"white",name:"Белый",price:0,color:"#e5e6e5"},{id:"red",name:"Burgundy",price:120,color:"#9d354a"},{id:"blue",name:"Midnight Blue",price:150,color:"#426eac"},{id:"mint",name:"Jade",price:180,color:"#32a88d"}];
   const traffic=[
-    {type:"sedan",width:.68,length:75},{type:"compact",width:.59,length:63},{type:"suv",width:.77,length:84},{type:"van",width:.77,length:94},{type:"truck",width:.80,length:116},{type:"bus",width:.83,length:110}
+    {type:"sedan",width:.68,length:76,rate:[.70,.88]},{type:"granta",width:.68,length:74,rate:[.69,.87]},
+    {type:"compact",width:.59,length:64,rate:[.65,.83]},{type:"suv",width:.77,length:84,rate:[.70,.89]},
+    {type:"sport",width:.71,length:81,rate:[.61,.80]},{type:"van",width:.79,length:100,rate:[.79,.93]},
+    {type:"truck",width:.82,length:175,rate:[.86,.97]},{type:"bus",width:.83,length:148,rate:[.82,.94]},
+    {type:"bike",width:.29,length:38,rate:[.48,.67]},{type:"bike",width:.29,length:38,rate:[.52,.72]}
   ];
   const palette=["#bcc3ce","#9a4950","#c1ad8c","#51738d","#3b424d","#dddcd5","#718e78","#9c8655"];
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   const laneCount=(v,max=12)=>clamp(Math.round(Number(v)||4),3,max);
-  const widthInLanes=(car,lanes)=>Math.min(car.width,car.length*.49/(370/lanes));
+  const widthInLanes=(car,lanes)=>Math.min(car.width,car.length*(car.type==="bike"?.31:["truck","bus"].includes(car.type)?.30:.49)/(370/lanes));
   function rng(seed){let n=seed>>>0;return ()=>{n=(n+0x6D2B79F5)>>>0;let t=n;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
   const pick=(a,r)=>a[Math.floor(r()*a.length)];
-  function makeRow(m){
-    const r=m.random, lanes=m.lanes, previous=m.corridor, d=clamp(m.nextAt/18000,0,1);
-    const p=m.profile,choices=p.turns.filter(v=>previous+v>=0&&previous+v<lanes),open=previous+pick(choices,r);
-    let list=[];
-    const forced=r()<p.force;for(let i=0;i<lanes;i++)if(i!==open&&(forced||r()<p.density+d*p.growth))list.push(i);if(open!==previous&&!list.includes(previous)&&m.difficulty!=="easy")list.push(previous);list.sort((a,b)=>a-b);
-    if(!list.length)list=[pick(Array.from({length:lanes},(_,i)=>i).filter(i=>i!==open),r)];
-    const row={s:m.nextAt,open,id:m.rowId++,cars:list.map(lane=>({...pick(traffic,r),lane,visualLane:lane,yieldLane:null,color:pick(palette,r),near:Infinity,hit:false,shielded:false,done:false})),pickup:null};
-    if(row.id>1&&row.id%5===0)row.pickup={type:row.id%2===0?"shield":"nitro",taken:false};
-    m.corridor=open;m.nextAt+=p.gap+Math.round(r()*p.jitter);m.rows.push(row);return row;
+  const CHUNK=2400,STEP=30,STEPS=CHUNK/STEP,SHIFT=5,LOOK=3500;
+  const relative=(c,d)=>(c.at-d)*c.rate;
+  const halfBound=c=>(100+c.length)/2+12;
+  function routeTable(list,start,lanes){
+    const blocked=new Uint16Array(STEPS+1);
+    for(const c of list){const half=(halfBound(c)+STEP*c.rate)/c.rate,a=Math.max(0,Math.ceil((c.at-half-start)/STEP)),b=Math.min(STEPS,Math.floor((c.at+half-start)/STEP));for(let i=a;i<=b;i++)blocked[i]|=1<<c.lane}
+    const paths=Array.from({length:STEPS+1},()=>Array(lanes).fill(-2));
+    for(let l=0;l<lanes;l++)if(!(blocked[STEPS]&(1<<l)))paths[STEPS][l]=l;
+    for(let i=STEPS-1;i>=0;i--)for(let l=0;l<lanes;l++){
+      if(blocked[i]&(1<<l))continue;
+      if(paths[i+1][l]!==-2){paths[i][l]=l;continue}
+      if(i+SHIFT>STEPS)continue;
+      for(const to of [l-1,l+1]){
+        if(to<0||to>=lanes||paths[i+SHIFT][to]===-2)continue;
+        let free=true;for(let j=i;j<=i+SHIFT;j++)if(blocked[j]&((1<<l)|(1<<to))){free=false;break}
+        if(free){paths[i][l]=to;break}
+      }
+    }
+    return paths[0].every(v=>v!==-2)?paths:null;
+  }
+  function sameLaneClear(a,b){
+    if(a.lane!==b.lane)return true;
+    const start=Math.max(a.at-1550/a.rate,b.at-1550/b.rate),end=Math.min(a.at+300/a.rate,b.at+300/b.rate);
+    if(start>=end)return true;
+    const x=relative(a,start)-relative(b,start),y=relative(a,end)-relative(b,end),gap=(a.length+b.length)/2+22;
+    return x*y>0&&Math.min(Math.abs(x),Math.abs(y))>gap;
+  }
+  function makeChunk(m){
+    const start=m.nextAt,r=m.random,lanes=m.lanes,p=m.profile,list=[];
+    const count=Math.ceil(lanes*p.count*(1+Math.min(.15,start/240000)));
+    let paths=routeTable(list,start,lanes);
+    for(let j=0;j<count*8&&list.length<count;j++){
+      const type=pick(traffic,r),lane=Math.floor(r()*lanes),rate=type.rate[0]+r()*(type.rate[1]-type.rate[0]),at=start+300+r()*(CHUNK-600);
+      const offset=type.type==="bike"?(r()<.5?-1:1)*.31:0;
+      const c={type:type.type,width:type.width,length:type.length,rate,at,lane,offset,visualLane:lane+offset,yieldLane:null,color:pick(palette,r),near:Infinity,hit:false,shielded:false,done:false};
+      if(!list.every(b=>sameLaneClear(c,b))||!m.vehicles.every(b=>sameLaneClear(c,b)))continue;
+      const proposed=routeTable([...list,c],start,lanes);if(proposed){list.push(c);paths=proposed}
+    }
+    list.sort((a,b)=>a.at-b.at);for(const c of list){c.id=m.vehicleId++;m.vehicles.push(c)}
+    if(m.chunkId%2===1){
+      const at=start+CHUNK*.5,lane=Math.floor(r()*lanes);
+      if(!list.some(c=>c.lane===lane&&Math.abs(relative(c,at))<halfBound(c)+40))m.pickupsList.push({at,lane,type:m.chunkId%4===1?"nitro":"shield",taken:false});
+    }
+    const chunk={start,list,paths,id:m.chunkId++};m.chunks.push(chunk);m.nextAt+=CHUNK;return chunk;
   }
   function createRun(options={}){
     const car=cars.find(c=>c.id===options.car)||cars[1],lanes=laneCount(options.lanes),x=Math.floor((lanes-1)/2);
     const difficulty=Object.hasOwn(profiles,options.difficulty)?options.difficulty:"normal",profile=profiles[difficulty];
-    const m={car,lanes,difficulty,profile,x,target:x,move:null,angle:0,driftArm:0,driftUntil:0,driftId:0,driftAwarded:0,queued:0,seed:options.seed>>>0,random:rng(options.seed>>>0),mode:options.mode==="sprint"?"sprint":"endless",time:0,distance:0,speed:profile.speed,score:0,combo:1,comboCount:0,comboTime:0,maxCombo:1,hp:car.hp,nitroCharge:100,nitro:0,shield:0,shieldCharges:clamp(1+(options.extraShield?1:0),1,3),inv:0,rows:[],nextAt:420,corridor:x,rowId:0,passes:0,close:0,drifts:0,hits:0,pickups:0,events:[],ended:false,won:false,paid:false,cleanAt:0,section:0};
-    while(m.nextAt<=780)makeRow(m);return m;
+    const m={car,lanes,difficulty,profile,x,target:x,move:null,angle:0,driftArm:0,driftUntil:0,driftId:0,driftAwarded:0,queued:0,seed:options.seed>>>0,random:rng(options.seed>>>0),mode:options.mode==="sprint"?"sprint":"endless",time:0,distance:0,speed:profile.speed,score:0,combo:1,comboCount:0,comboTime:0,maxCombo:1,hp:car.hp,nitroCharge:100,nitro:0,shield:0,shieldCharges:clamp(1+(options.extraShield?1:0),1,3),inv:0,vehicles:[],chunks:[],pickupsList:[],nextAt:0,chunkId:0,vehicleId:0,passes:0,close:0,drifts:0,hits:0,pickups:0,events:[],ended:false,won:false,paid:false,cleanAt:0,section:0};
+    while(m.nextAt<=LOOK)makeChunk(m);return m;
   }
   function emit(m,type,text){if(m.events.length<50)m.events.push({type,text})}
   function armDrift(m){if(m.ended)return false;m.driftArm=m.driftArm>0?0:1.6;emit(m,"info",m.driftArm?"DRIFT READY":"DRIFT OFF");return !!m.driftArm}
@@ -230,61 +276,68 @@
       m.angle=a.dir*(a.drift?(t<.47?.72*Math.sin(Math.PI*t/.47):-.49*Math.sin(Math.PI*(t-.47)/.53)):.19*Math.sin(Math.PI*t));
       if(t>=1){m.x=a.to;m.angle=0;m.move=null;if(m.queued){const q=m.queued;m.queued=0;change(m,q)}}
     }
-    while(m.nextAt<=m.distance+780)makeRow(m);
-    for(const row of m.rows){
-      const dz=row.s-m.distance;
-      if(m.shield>0&&dz<520&&dz>-120){const open=Math.round(m.target);const slots=Array.from({length:m.lanes},(_,i)=>i).filter(i=>i!==open);const from=Array.from({length:m.lanes},(_,i)=>i).filter(i=>i!==row.open);for(const c of row.cars){const ix=from.indexOf(c.lane);if(ix>=0)c.yieldLane=slots[ix];c.shielded=true}}for(const c of row.cars){if(c.yieldLane!==null&&c.yieldLane!==undefined){c.visualLane??=c.lane;const diff=c.yieldLane-c.visualLane;c.visualLane+=Math.sign(diff)*Math.min(Math.abs(diff),dt*8)}}
-      if(row.pickup&&!row.pickup.taken&&Math.abs(dz)<28&&Math.abs(m.x-row.open)<.38){
-        row.pickup.taken=true;m.pickups++;
-        if(row.pickup.type==="shield"){m.shieldCharges=Math.min(3,m.shieldCharges+1);emit(m,"shield","+1 ЩИТ")}
-        else{m.nitroCharge=Math.min(100,m.nitroCharge+45);emit(m,"nitro","+45% NITRO")}
-      }
-      for(const c of row.cars){
-        if(c.done)continue;const half=(m.car.length+c.length)/2;
-        const gap=Math.abs(m.x-(c.visualLane??c.lane))-(widthInLanes(m.car,m.lanes)+widthInLanes(c,m.lanes))/2;
-        if(Math.abs(dz)<half+12){
-          if(m.shield>0)c.shielded=true;
-          else if(gap<0&&Math.abs(dz)<half-3)hit(m,c);
-          else if(gap>=0)c.near=Math.min(c.near,gap);
+    while(m.nextAt<=m.distance+LOOK)makeChunk(m);
+    for(const c of m.vehicles){
+      const dz=relative(c,m.distance);if(c.done)continue;const half=(m.car.length+c.length)/2;
+      if(m.shield>0&&dz<680&&dz>-half-45){
+        const open=Math.round(m.target),base=c.lane+c.offset;
+        if(Math.abs(base-open)<.62||Math.abs(c.visualLane-m.x)<.65){
+          const choices=Array.from({length:m.lanes},(_,i)=>i).filter(i=>i!==open).sort((a,b)=>Math.abs(a-base)-Math.abs(b-base));
+          const free=choices.find(l=>!m.vehicles.some(b=>b!==c&&!b.done&&Math.abs(relative(b,m.distance)-dz)<(b.length+c.length)/2+22&&Math.abs((b.yieldLane??b.visualLane)-l)<.75));
+          c.yieldLane=free??(open<m.lanes/2?-.68:m.lanes-.32);c.shielded=true;
         }
-        if(dz<-(half+13)){
-          c.done=true;
-          if(!c.hit&&!c.shielded&&!m.ended){
-            if(c.near<.9){m.passes++;m.nitroCharge=Math.min(100,m.nitroCharge+(m.nitro>0?0:6));score(m,25,"pass");}
-            if(c.near<.15){m.close++;score(m,75,"close",true)}
-            if(m.driftId!==m.driftAwarded&&m.time<=m.driftUntil&&c.near<.35){m.driftAwarded=m.driftId;m.drifts++;score(m,75,"drift",true)}
-          }
+      }
+      if(c.yieldLane!==null){const diff=c.yieldLane-c.visualLane;c.visualLane+=Math.sign(diff)*Math.min(Math.abs(diff),dt*4.8)}
+      if(m.shield>0&&Math.abs(dz)<half+24){
+        const limit=(widthInLanes(m.car,m.lanes)+widthInLanes(c,m.lanes))/2+.09;
+        if(Math.abs(c.visualLane-m.x)<limit){let dir=Math.sign((c.yieldLane??c.visualLane)-m.x)|| (m.x<m.lanes/2?1:-1);c.visualLane=m.x+dir*limit;c.yieldLane??=c.visualLane;c.shielded=true}
+      }
+      const gap=Math.abs(m.x-c.visualLane)-(widthInLanes(m.car,m.lanes)+widthInLanes(c,m.lanes))/2;
+      if(Math.abs(dz)<half+12){
+        if(m.shield>0)c.shielded=true;
+        else if(gap<0&&Math.abs(dz)<half-3)hit(m,c);
+        else if(gap>=0)c.near=Math.min(c.near,gap);
+      }
+      if(dz<-(half+13)){
+        c.done=true;
+        if(!c.hit&&!c.shielded&&!m.ended){
+          if(c.near<.72){m.passes++;m.nitroCharge=Math.min(100,m.nitroCharge+(m.nitro>0?0:6));score(m,25,"pass")}
+          if(c.near<.20){m.close++;score(m,c.type==="bike"?100:75,"close",true)}
+          if(m.driftId!==m.driftAwarded&&m.time<=m.driftUntil&&c.near<.35){m.driftAwarded=m.driftId;m.drifts++;score(m,75,"drift",true)}
         }
       }
     }
-    m.rows=m.rows.filter(r=>r.s>m.distance-220);
+    for(const p of m.pickupsList){if(!p.taken&&Math.abs(p.at-m.distance)<28&&Math.abs(m.x-p.lane)<.38){p.taken=true;m.pickups++;if(p.type==="shield"){m.shieldCharges=Math.min(3,m.shieldCharges+1);emit(m,"shield","+1 ЩИТ")}else{m.nitroCharge=Math.min(100,m.nitroCharge+45);emit(m,"nitro","+45% NITRO")}}}
+    m.vehicles=m.vehicles.filter(c=>relative(c,m.distance)>-360);m.chunks=m.chunks.filter(c=>c.start+CHUNK>=m.distance-80);m.pickupsList=m.pickupsList.filter(p=>p.at>m.distance-100);
     if(m.distance-m.cleanAt>=2200&&!m.ended&&m.shield<=0){m.cleanAt=m.distance;m.section++;score(m,100,"clean",false)}
     if(m.mode==="sprint"&&m.time>=60&&!m.ended){m.won=true;score(m,500,"finish");m.ended=true}
   }
   function settle(m){if(m.paid)return 0;m.paid=true;return Math.floor(m.score/100)+(m.won?50:0)}
   function tests(){
-    const check=(v,s)=>{if(!v)throw Error(s)};let count=0;
-    for(const difficulty of ["easy","normal","hard"])for(let l=3;l<=12;l++)for(let seed=0;seed<60;seed++){
-      const m=createRun({lanes:l,seed,difficulty}),n=createRun({lanes:l,seed,difficulty});let prev=Math.floor((l-1)/2),pos=-80;
-      for(let i=0;i<50;i++){if(i>=m.rows.length)makeRow(m);if(i>=n.rows.length)makeRow(n);const a=m.rows[i],b=n.rows[i];
-        check(JSON.stringify(a)===JSON.stringify(b),"seed");check(Math.abs(a.open-prev)<=1,"corridor");check(a.cars.length>=1&&a.cars.every(c=>c.lane!==a.open&&c.lane>=0&&c.lane<l),"blocked lane");check(a.s-pos>=m.profile.gap,"gap");prev=a.open;pos=a.s;count++}
+    const check=(v,s)=>{if(!v)throw Error(s)};let chunks=0,vehicles=0,runs=0;const totals={easy:0,normal:0,hard:0},types=new Set();
+    for(const difficulty of ["easy","normal","hard"])for(let l=3;l<=12;l++)for(let seed=0;seed<8;seed++){
+      const m=createRun({lanes:l,seed,difficulty}),n=createRun({lanes:l,seed,difficulty});
+      for(let j=0;j<8;j++){if(j>=m.chunks.length){makeChunk(m);makeChunk(n)}const a=m.chunks[j],b=n.chunks[j];check(JSON.stringify(a.list)===JSON.stringify(b.list),"determinism");check(a.paths[0].every(v=>v!==-2),"reachable");check(a.list.every(c=>c.at>a.start&&c.at<a.start+CHUNK&&c.rate>0&&c.rate<1),"bounds");
+        for(const c of a.list){types.add(c.type);vehicles++}totals[difficulty]+=a.list.length;chunks++;
+      }
     }
-    let runs=0;
-    for(const difficulty of ["easy","normal","hard"])for(let l=3;l<=12;l++)for(let seed=1;seed<=8;seed++){
-      const m=createRun({lanes:l,seed,car:"suv",difficulty});
+    check(totals.hard>totals.normal&&totals.normal>totals.easy,"difficulty density "+JSON.stringify(totals));check(types.has("bike")&&types.has("truck")&&types.has("bus"),"traffic variety");
+    for(const difficulty of ["easy","normal","hard"])for(let l=3;l<=12;l++)for(let seed=1;seed<=3;seed++){
+      const m=createRun({lanes:l,seed,car:"van",difficulty});let lastChunk=-1,index=0,lane=m.target;
       for(let t=0;t<60*60;t++){
-        const next=m.rows.find(r=>r.s>=m.distance-106);
-        if(next&&!m.move&&m.target!==next.open)change(m,Math.sign(next.open-m.target));
-        if(t%600===0)nitro(m);tick(m,1/60);m.events.length=0;
-        check(!m.ended&&m.hp===m.car.hp,"corridor traversal "+l+"/"+seed);
+        const chunk=m.chunks.find(c=>m.distance>=c.start&&m.distance<c.start+CHUNK);
+        if(chunk&&lastChunk!==chunk.id){lastChunk=chunk.id;index=0;lane=m.target}
+        if(chunk&&!m.move&&index<STEPS&&m.distance>=chunk.start+index*STEP){const to=chunk.paths[index][lane];check(to>=0,"route action");if(to===lane)index++;else{change(m,Math.sign(to-lane));lane=to;index+=SHIFT}}
+        if(t%600===0)nitro(m);tick(m,1/60);m.events.length=0;check(!m.ended&&m.hp===m.car.hp,"safe route "+difficulty+"/"+l+"/"+seed+"/"+t);
       }runs++;
     }
-    const a=createRun({lanes:3,seed:7});check(nitro(a)&&!nitro(a),"nitro");check(shield(a)&&!shield(a),"shield");armDrift(a);check(change(a,1)&&a.move.drift,"drift");
-    let posAngle=false,negAngle=false;for(let i=0;i<40;i++){tick(a,1/60);posAngle||=a.angle>.2;negAngle||=a.angle<-.2}check(posAngle&&negAngle,"countersteer");check(a.x===2&&!a.move,"move end");check(!change(a,1),"edge");a.score=12500;check(settle(a)===125&&settle(a)===0,"settlement");
-    const b=createRun({seed:1});b.rows=[{s:0,open:0,cars:[{lane:b.x,width:.7,length:55,near:Infinity,hit:false,shielded:false,done:false}]}];b.nextAt=9999;tick(b,1/60);check(b.hp===b.car.hp-1,"collision");tick(b,1/60);check(b.hp===b.car.hp-1,"cooldown");
-    const q=createRun({lanes:4,seed:3,difficulty:"hard"});q.target=(q.rows[0].open+1)%4;q.x=q.target;shield(q);for(let i=0;i<20;i++)tick(q,1/60);check(q.rows[0].cars.every(c=>c.yieldLane!==q.target&&Math.abs(c.visualLane-c.yieldLane)<.01),"shield corridor");
-    const s=createRun({mode:"sprint",seed:2});s.rows=[];s.nextAt=999999;s.time=59.99;tick(s,.02);check(s.won&&s.ended,"sprint");
-    return {patterns:count,simulatedRuns:runs,mechanics:"OK"};
+    const a=createRun({lanes:3,seed:7});a.vehicles=[];a.nextAt=999999;check(nitro(a)&&!nitro(a),"nitro");check(shield(a)&&!shield(a),"shield");armDrift(a);check(change(a,1)&&a.move.drift,"drift");
+    let pos=false,neg=false;for(let i=0;i<40;i++){tick(a,1/60);pos||=a.angle>.2;neg||=a.angle<-.2}check(pos&&neg&&a.x===2&&!a.move,"countersteer");check(!change(a,1),"edge");a.score=12500;check(settle(a)===125&&settle(a)===0,"settlement");
+    const b=createRun({seed:1});const obstacle={at:0,rate:.8,lane:b.x,offset:0,visualLane:b.x,yieldLane:null,width:.7,length:76,type:"sedan",near:Infinity,hit:false,shielded:false,done:false};b.vehicles=[obstacle];b.nextAt=999999;tick(b,1/60);check(b.hp===b.car.hp-1,"collision");tick(b,1/60);check(b.hp===b.car.hp-1,"cooldown");
+    const q=createRun({lanes:4,seed:3,difficulty:"hard"});q.vehicles=[{...obstacle,at:400,lane:q.x,visualLane:q.x,hit:false}];q.nextAt=999999;shield(q);for(let i=0;i<30;i++)tick(q,1/60);check(Math.abs(q.vehicles[0].visualLane-q.x)>.8,"shield corridor");
+    const bike=createRun({lanes:4,seed:2,car:"sedan"});bike.vehicles=[{...obstacle,at:0,lane:bike.x,visualLane:bike.x+.31,width:.29,length:38,type:"bike",hit:false}];bike.nextAt=999999;for(let i=0;i<60;i++)tick(bike,1/60);check(bike.hp===bike.car.hp&&bike.close===1,"bike clearance and score");
+    const s=createRun({mode:"sprint",seed:2});s.vehicles=[];s.nextAt=999999;s.time=59.99;tick(s,.02);check(s.won&&s.ended,"sprint");
+    return {chunks,vehicles,simulatedRuns:runs,density:totals,trafficTypes:types.size,mechanics:"OK"};
   }
-  return {C,cars,paints,profiles,widthInLanes,clamp,laneCount,rng,createRun,makeRow,change,armDrift,nitro,shield,tick,settle,tests};
+  return {C,cars,paints,profiles,widthInLanes,clamp,laneCount,rng,createRun,makeChunk,relative,change,armDrift,nitro,shield,tick,settle,tests};
 })());</script></body></html>
