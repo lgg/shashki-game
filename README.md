@@ -1,66 +1,99 @@
-# SHASHKI / ШАШКИ
+<div align="center">
+  <img src="icon-192.png" width="104" height="104" alt="SHASHKI game icon">
 
-Мобильный автомобильный arcade runner. Первый играбельный MVP — **0.3.1**.
+  <h1>SHASHKI</h1>
 
-[Играть на GitHub Pages](https://lgg.github.io/shashki-game/) (после включения Pages) · [скачать index.html](https://github.com/lgg/shashki-game/blob/master/index.html) (Raw / Download raw file)
+  <p><strong>Find your rhythm. Switch lanes. Build your combo.</strong></p>
 
-## Запуск
+  <p>A mobile-first arcade driving game with dynamic traffic, drifting and a stylized 2.5D road.<br>
+  Chase your personal best, customize your car and keep the run alive.</p>
 
-Весь MVP находится в одном самодостаточном index.html. Нет npm, CDN, backend или сборки. PWA: manifest, service worker и локальные PNG-иконки; при первом открытии через HTTPS приложение кэшируется для офлайн-запуска. Открыть файл в браузере или разместить на статическом хостинге.
+  <p>
+    <a href="https://lgg.github.io/shashki-game/"><img src="https://img.shields.io/badge/PLAY%20NOW-C6FA61?style=for-the-badge&logo=googlechrome&logoColor=101510" alt="Play SHASHKI"></a>
+  </p>
 
-GitHub Pages: Settings → Pages → Source: Deploy from a branch → master → / (root) → Save. GitHub выполняет собственную публикацию сайта; кастомные workflows/CI не созданы. Если Pages ещё не включены, используйте локальный файл.
+  <p>
+    <img src="https://img.shields.io/badge/version-v0.3.1-555555" alt="Version 0.3.1">
+    <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
+    <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
+    <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
+  </p>
 
-## Управление
+  <p>
+    <a href="#features">Features</a> ·
+    <a href="#how-to-play">How to play</a> ·
+    <a href="#install-as-an-app">Install</a> ·
+    <a href="#run-locally">Run locally</a> ·
+    <a href="#development">Development</a>
+  </p>
+</div>
 
-| Действие | Телефон | ПК |
+---
+
+## Features
+
+| | |
+| --- | --- |
+| **Two game modes** | Endless driving or a 60-second sprint. |
+| **Dynamic traffic** | Cars, trucks, buses and motorcycles with independent positions and speeds. Three difficulty levels and 3–6 lanes, with up to 12 in experimental mode. |
+| **Arcade mechanics** | Overtakes, close-call bonuses, counter-steering drift animations, combos, health, nitro and shields. |
+| **Garage** | Choose from 11 stylized vehicles and six paint options. Spend earned in-game coins on paint and extra shields. |
+| **2.5D visuals** | Procedural vehicle models, road perspective, lighting, tire trails and changing scenery. |
+| **Four environments** | Night, day, coast and winter, with automatic environment switching available. |
+| **Flexible controls** | Swipe or use on-screen buttons on mobile; keyboard controls on desktop. Sound and reduced-effects settings are available. |
+| **Local progress** | Personal records, garage selections, coins and preferences are saved in the browser. No account or backend required. |
+
+## How to play
+
+Open the [game](https://lgg.github.io/shashki-game/), choose a car, mode, traffic difficulty and lane count, then start a run. Move between lanes to avoid traffic and build a score through virtual arcade maneuvers. Use nitro and shields strategically, and try to improve your personal record.
+
+| Action | Touch | Keyboard |
 | --- | --- | --- |
-| Перестроение | Свайп, тап по половине дороги или ‹/› | ←/→ или A/D |
-| Дрифт | DRIFT, затем перестроение | Shift, затем стрелка |
-| Нитро | NITRO (100%) | Space |
-| Щит | ЩИТ | E |
-| Пауза | Ⅱ | Esc/P |
+| Change lanes | Swipe or tap the road in swipe mode; arrows in button mode | ← / → or A / D |
+| Drift | Tap **DRIFT**, then change lanes | Shift, then change lanes |
+| Nitro | **NITRO** when charged | Space |
+| Shield | Shield button | E |
+| Pause | Pause button | Esc / P |
 
-## Что реализовано
+Hard difficulty gives every vehicle three health points. Records are tracked separately for different run configurations.
 
-- Endless и 60-секундный спринт, 3–6 полос; DEV открывает 7–12.
-- Независимый трафик с разнесёнными позициями, разными скоростями сближения и проверкой проходимости; фуры, автобусы и мотоциклы.
-- Дрифт, очки за обгоны, близость и дрифт, комбо, HP, нитро, щит и подбираемые усиления.
-- 11 автомобилей, 6 цветов, покупка красок и дополнительных щитов, локальная валюта и рекорды по режиму/числу полос/классу.
-- Ночь, день, берег и зима, автоматическая смена, пауза при потере фокуса, звук и уменьшенные эффекты.
-- Самотест модели доступен при открытии index.html?test=1. Без CI.
+> SHASHKI is a playable preview. The current game interface is in Russian. It is an arcade game set in a fictional environment, not a real-world driving simulator.
 
-## Документация
+## Install as an app
 
-- [Первоначальный концепт](docs/concept.md)
-- [Полный геймдизайн](docs/game-design.md)
-- [MVP: реализация и проверки](docs/MVP.md)
-- [Источники и перенос](docs/SOURCES.md)
+SHASHKI is a Progressive Web App (PWA). On a compatible browser, open the hosted game over HTTPS:
 
-Это аркада в условном игровом мире, не симулятор реального вождения. Пока нет сюжетной кампании, настоящих географических трасс, финальных лицензированных 3D-моделей или онлайн-рейтингов. Баланс и мобильное ощущение требуют ручного теста. 
+- **Android (Chrome):** open the browser menu and select **Install app** or **Add to Home screen**, if available.
+- **iOS (Safari):** tap **Share**, then **Add to Home Screen**.
+- **Desktop:** use the browser's install option where supported.
 
-## 0.2.0
+Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup.
 
-- Единый игровой дизайн гаража, HUD, результатов, собственные выпадающие меню и тумблеры; подсказки для конкретного устройства.
-- Лёгкий/средний/сложный поток, более плотные ряды, повышенный темп, очки за близкие проходы вместо пассивного начисления за весь ряд.
-- Маятниковый дрифт с контр-заносом, оригинальные силуэты Street 2170, Sport V8, Box 63, компакт и грузовой транспорт; реальные логотипы отсутствуют.
-- Зелёный коридор: трафик перестраивается в оставшиеся полосы, синяя мигалка и свет фар. Без быстрых вспышек в режиме мягких эффектов.
-- Установка: Android Chrome — меню → Установить приложение; iOS Safari — Поделиться → На экран «Домой». Офлайн после успешного первого кэширования. На локальном file:// service worker не действует.
+## Run locally
 
-### 0.2.1
+The game uses HTML, CSS and JavaScript with Canvas rendering. There is no package installation, build step or external runtime dependency.
 
-Удлинены силуэты автомобилей, ширина hitbox согласована с их реальными пропорциями; интервалы трафика пересчитаны. Добавлена подсказка установки на iOS и проверка UI-переходов в тестовом DOM-окружении.
+Clone the repository and start a local static server:
 
-## 0.3.0
+```sh
+git clone https://github.com/lgg/shashki-game.git
+cd shashki-game
+python -m http.server 4173 --bind 127.0.0.1
+```
 
-- 2.5D-перспектива дороги, объёмные процедурные кузова, фонари, ночной горизонт, следы шин, частицы и лучи фар щита.
-- 11 автомобилей в гараже, карусель и разные силуэты. Модели стилизованные, без логотипов; перед распространением проверить права на названия и внешний вид.
-- Независимое расположение трафика вместо рядов, три уровня плотности, проходимость через граф состояний. Фуры, автобусы, мотоциклы, отдельные hitbox. Рекорды прежних версий остаются в сохранениях, новые отделены.
-- [Детали и тесты](docs/0.3.0.md).
+Open [http://127.0.0.1:4173/](http://127.0.0.1:4173/).
 
-## 0.3.1
+You can also open [index.html](index.html) directly in a modern browser, but service worker caching and PWA installation require a supported secure origin (HTTPS or localhost).
 
-- Гараж: ортографический ракурс в три четверти, адаптивное масштабирование без растяжения, крупнее превью.
-- Lada Priora 2 и Lada Granta: отдельные округлые кузова с продольными секциями, арочной крышей, характерными фарами, колёсами и боковыми деталями; другие модели сохранены.
-- Переключатель «Свайпы / Кнопки» с сохранением: в режиме свайпов стрелки скрыты, в режиме кнопок свайпы по дороге отключены; клавиатура работает в обоих режимах.
-- Hard: ровно 3 HP у всех авто. Рекорды hard в новой категории, старые записи не удалены.
-- Nitro: фирменный лаймовый акцент; тумблеры настроек центрированы. Кэш PWA обновлён.
+## Development
+
+- [Development guide](docs/development.md) — architecture, local testing and static hosting.
+- [Changelog](CHANGELOG.md) — user-facing version history.
+- [Credits and references](docs/credits.md) — original artwork and research references.
+- [Documentation archive](docs/archive/README.md) — historical design proposals and implementation notes.
+
+For bugs and suggestions, open a [GitHub issue](https://github.com/lgg/shashki-game/issues). Include your browser, device, game mode and steps to reproduce the issue.
+
+## License
+
+No software license has been specified yet. Public visibility does not grant permission to redistribute or reuse the source or artwork. Vehicle references are stylized; no affiliation with automotive manufacturers is implied.
