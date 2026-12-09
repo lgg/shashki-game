@@ -35,8 +35,8 @@
   let data={coins:safeInt(store.coins),owned:E.paints.filter(p=>!p.price||Array.isArray(store.owned)&&store.owned.includes(p.id)).map(p=>p.id),pack:Math.min(99,safeInt(store.pack)),records:store.records&&typeof store.records==="object"?store.records:{},car:E.cars.some(c=>c.id===store.car)?store.car:"sedan",paint:"stock",lanes:E.laneCount(store.lanes,store.dev===true?12:6),theme:["auto","night","day","coast","snow"].includes(store.theme)?store.theme:"auto",mode:store.mode==="sprint"?"sprint":"endless",difficulty:["easy","normal","hard"].includes(store.difficulty)?store.difficulty:"normal",controls:["swipe","buttons"].includes(store.controls)?store.controls:((matchMedia("(pointer: coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?"swipe":"buttons"),dev:store.dev===true,sound:store.sound!==false,reduce:store.reduce===true||(!("reduce"in store)&&matchMedia("(prefers-reduced-motion: reduce)").matches)};
   if(data.owned.includes(store.paint))data.paint=store.paint;
   const persist=()=>{try{localStorage.setItem("shashki.mvp.v1",JSON.stringify(data))}catch{}};
-  let m=null,state="menu",last=performance.now(),acc=0,renderScaleX=1,renderScaleY=1,menuTime=0,fx=[],trails=[],flash=0,drag=null,audio=null;
-  let quality=1,lastDraw=0,lastHud=0,frameCount=0,frameElapsed=0,drawCost=0,slowWindows=0,fastWindows=0,dirty=true,cameraX=0,cameraZoom=1;
+  let m=null,state="menu",last=performance.now(),acc=0,renderScaleX=1,renderScaleY=1,fx=[],trails=[],flash=0,drag=null,audio=null;
+  let quality=1,lastHud=0,frameCount=0,frameElapsed=0,drawCost=0,slowWindows=0,fastWindows=0,dirty=true,cameraX=0,cameraZoom=1;
   const perfMode=new URLSearchParams(location.search).has("perf");
   const perfLabel=document.createElement("span");if(perfMode){perfLabel.style.cssText="position:absolute;top:2px;right:4px;z-index:20;background:#111b;color:#fff;font:11px monospace;pointer-events:none;padding:3px";stage.append(perfLabel)}
   const palettes={
@@ -47,7 +47,7 @@
   };
   const names={night:"НОЧНОЙ ГОРОД",day:"ДНЕВНАЯ ТРАССА",coast:"ПОБЕРЕЖЬЕ",snow:"ЗИМНЯЯ ДОРОГА"};
   function option(s,v,label){const el=document.createElement("option");el.value=v;el.textContent=label;s.append(el)}
-  function laneOptions(){const s=$("lanes");s.replaceChildren();for(let i=3;i<=(data.dev?12:6);i++)option(s,i,i+" полос"+(i===3||i===4?"ы":""));data.lanes=E.laneCount(data.lanes,data.dev?12:6);s.value=data.lanes}
+  function laneOptions(){const s=$("lanes");s.replaceChildren();for(let i=3;i<=(data.dev?12:6);i++)option(s,i,i+" полос"+(i===3||i===4?"ы":""));data.lanes=E.laneCount(data.lanes,data.dev?12:6);s.value=data.lanes;dirty=true}
   E.cars.forEach(c=>option($("car"),c.id,c.name));
   function paintOptions(){const s=$("paint");s.replaceChildren();for(const p of E.paints)option(s,p.id,p.name+(data.owned.includes(p.id)?"":" · "+p.price+" монет"));s.value=data.paint}
   function refreshMenu(){laneOptions();paintOptions();$("car").value=data.car;$("theme").value=data.theme;$("mode").value=data.mode;$("dev").checked=data.dev;$("sound").checked=data.sound;$("reduce").checked=data.reduce;refreshWallet();syncMenus();syncFlow();syncControls();preview()}
@@ -59,13 +59,13 @@
   function setState(next){state=next;menu.hidden=next!=="menu";pause.hidden=next!=="paused";result.hidden=next!=="result";$("hud").hidden=next==="menu"||next==="result";$("controls").hidden=next!=="playing";$("pauseBtn").disabled=next!=="playing";acc=0;drag=null;dirty=true;lastHud=0;frameCount=frameElapsed=drawCost=slowWindows=fastWindows=0}
   function newRun(){closeMenus();let extra=$("usePack").checked&&data.pack>0;if(extra){data.pack--;persist()}const seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;m=E.createRun({lanes:data.lanes,car:data.car,mode:data.mode,difficulty:data.difficulty,seed,extraShield:extra});fx=[];trails=[];flash=0;cameraX=0;cameraZoom=1;setState("playing");sound("nitro");hud()}
   function finish(){if(!m||state==="result")return;const gained=E.settle(m);data.coins=Math.min(1e9,data.coins+gained);data.records[key()]=Math.max(safeInt(data.records[key()]),m.score);persist();$("resultTitle").textContent=m.won?"Финиш!":m.hp<=0?"Заезд завершён":"Результат заезда";$("finalScore").textContent=m.score.toLocaleString("ru-RU");$("finalCoins").textContent="+"+gained+" монет";$("statPass").textContent=m.passes;$("statClose").textContent=m.close;$("statDrift").textContent=m.drifts;$("statCombo").textContent="×"+m.maxCombo;$("statDistance").textContent=Math.floor(m.distance/10)+" м";$("statHits").textContent=m.hits;setState("result");hud()}
-  function home(){closeMenus();m=null;fx=[];trails=[];cameraX=0;cameraZoom=1;refreshMenu();setState("menu")}
+  function home(){closeMenus();m=null;fx=[];trails=[];cameraX=0;cameraZoom=1;setState("menu");refreshMenu()}
   function togglePause(){if(state==="playing")setState("paused");else if(state==="paused")setState("playing")}
   $("start").onclick=newRun;$("retry").onclick=newRun;$("home").onclick=home;$("pauseBtn").onclick=togglePause;$("resume").onclick=togglePause;$("bank").onclick=finish;$("quit").onclick=home;
-  $("lanes").onchange=e=>{data.lanes=E.laneCount(e.target.value,data.dev?12:6);persist();refreshWallet()};
+  $("lanes").onchange=e=>{data.lanes=E.laneCount(e.target.value,data.dev?12:6);dirty=true;persist();refreshWallet()};
   $("car").onchange=e=>{data.car=e.target.value;persist();refreshWallet();preview()};
   $("mode").onchange=e=>{data.mode=e.target.value;persist();refreshWallet()};
-  $("theme").onchange=e=>{data.theme=e.target.value;persist()};
+  $("theme").onchange=e=>{data.theme=e.target.value;dirty=true;persist()};
   $("dev").onchange=e=>{data.dev=e.target.checked;laneOptions();persist();refreshWallet();syncMenus()};
   $("sound").onchange=e=>{data.sound=e.target.checked;persist()};$("reduce").onchange=e=>{data.reduce=e.target.checked;persist()};
   $("paint").onchange=e=>{const p=E.paints.find(p=>p.id===e.target.value);if(!p)return;if(!data.owned.includes(p.id)){if(data.coins<p.price){$("notice").textContent="Не хватает монет";paintOptions();syncMenus();return}data.coins-=p.price;data.owned.push(p.id);$("notice").textContent="Цвет куплен!"}data.paint=p.id;persist();paintOptions();refreshWallet();syncMenus();preview()};
@@ -268,11 +268,20 @@
     if(opt.shield){const roof=a.tall+.23,p=local(0,-.03,roof);glows(p.x,p.y,Math.max(3,19*scale),pulse>.5?"#299bffad":"#2168ff35");patch([[-.15,.01,roof],[.15,.01,roof],[.15,-.09,roof],[-.15,-.09,roof]],"#4299ff");patch([[-.09,.005,roof+.02],[.09,.005,roof+.02],[.09,-.07,roof+.02],[-.09,-.07,roof+.02]],pulse>.5?"#d4f5ff":"#3676cc")}
   }
   function themeFor(t){return data.theme==="auto"?["night","day","coast","snow"][Math.floor(t/32)%4]:data.theme}
-  function roadDraw(distance,time,lanes){
-    const theme=themeFor(time),night=theme==="night",p=palettes[theme],left=25,right=395,roadW=370,lw=roadW/lanes;
-    const sky=ctx.createLinearGradient(0,0,0,210);sky.addColorStop(0,night?"#0b111c":theme==="snow"?"#596c85":"#42687f");sky.addColorStop(.72,night?"#35374b":theme==="coast"?"#f1ae83":"#b9d1d1");sky.addColorStop(1,p.ground);rect(0,0,C.W,C.H,sky);
+  const backdropCache=new Map();
+  function backdrop(theme){
+    if(backdropCache.has(theme))return backdropCache.get(theme);
+    const layer=document.createElement("canvas");layer.width=C.W*2;layer.height=420;
+    const saved=ctx;ctx=layer.getContext("2d");ctx.setTransform(2,0,0,2,0,0);
+    const night=theme==="night",p=palettes[theme];
+    const sky=ctx.createLinearGradient(0,0,0,210);sky.addColorStop(0,night?"#0b111c":theme==="snow"?"#596c85":"#42687f");sky.addColorStop(.72,night?"#35374b":theme==="coast"?"#f1ae83":"#b9d1d1");sky.addColorStop(1,p.ground);rect(0,0,C.W,210,sky);
     if(night){for(let i=0;i<31;i++){const x=i*15-13,bh=14+(i*37%54),bw=9+i*17%11;rect(x,horizon+25-bh,bw,bh,"#17212b");for(let j=0;j<bh/10;j++)for(let k=0;k<2;k++)if((i+j+k)%3!==0)rect(x+2+k*4,horizon+29-bh+j*9,2,3,"#d1a96a99")}}
     else{polygon([{x:0,y:180},{x:0,y:100},{x:62,y:69},{x:133,y:139},{x:183,y:93},{x:237,y:147},{x:311,y:65},{x:420,y:124},{x:420,y:200}],theme==="snow"?"#b8c5ce":theme==="coast"?"#526a70":"#63857a");if(theme==="snow")polygon([{x:230,y:130},{x:311,y:65},{x:362,y:105},{x:315,y:90},{x:290,y:114}],"#ecf0f3")}
+    ctx=saved;backdropCache.set(theme,layer);return layer;
+  }
+  function roadDraw(distance,time,lanes){
+    const theme=themeFor(time),night=theme==="night",p=palettes[theme],left=25,right=395,roadW=370,lw=roadW/lanes;
+    rect(0,0,C.W,C.H,p.ground);ctx.drawImage(backdrop(theme),0,0,C.W,210);
     const far=2400,near=-250;
     ground([[-700,far],[1100,far],[1100,near],[-700,near]],p.grass);
     ground([[left-28,far],[right+28,far],[right+28,near],[left-28,near]],night?"#26303a":"#68716f");
@@ -306,8 +315,8 @@
     }ctx.restore()
   }
   function draw(){
-    ctx.setTransform(renderScaleX,0,0,renderScaleY,0,0);ctx.clearRect(0,0,C.W,C.H);
-    const lanes=m?m.lanes:data.lanes,time=m?m.time:menuTime,distance=m?m.distance:menuTime*85;
+    ctx.setTransform(renderScaleX,0,0,renderScaleY,0,0);
+    const lanes=m?m.lanes:data.lanes,time=m?m.time:0,distance=m?m.distance:0;
     const {left,lw,theme}=roadDraw(distance,time,lanes);const xFor=l=>left+(l+.5)*lw;
     if(!m)return;
     const px=xFor(m.x),pw=lw*E.widthInLanes(m.car,lanes),paint=E.paints.find(p=>p.id===data.paint);
@@ -348,8 +357,8 @@
       const targetX=data.reduce?0:(m.x-(m.lanes-1)/2)*370/m.lanes*.16,targetZoom=data.reduce?1:m.nitro>0?.96:1;
       cameraX+=(targetX-cameraX)*(1-Math.exp(-dt*7));cameraZoom+=(targetZoom-cameraZoom)*(1-Math.exp(-dt*5));
       if(now-lastHud>=100){hud();lastHud=now}dirty=true;
-    }else if(state==="menu"){menuTime+=dt;if(now-lastDraw>=1000/30)dirty=true}
-    if(dirty){const begin=performance.now();draw();if(state==="playing")drawCost+=performance.now()-begin;lastDraw=now;dirty=false}requestAnimationFrame(loop)
+    }
+    if(dirty){const begin=performance.now();draw();if(state==="playing")drawCost+=performance.now()-begin;dirty=false}requestAnimationFrame(loop)
   }
   const menus=[];
   function syncMenus(){for(const item of menus){item.label.textContent=item.select.selectedOptions[0]?.textContent||""}}
@@ -371,7 +380,7 @@
   function syncControls(){const swipe=data.controls==="swipe";$("left").hidden=swipe;$("right").hidden=swipe;$("controls").classList.toggle("swipe-only",swipe);$("controlSwipe").setAttribute("aria-pressed",String(swipe));$("controlButtons").setAttribute("aria-pressed",String(!swipe));guide()}
   $("controlSwipe").onclick=()=>{data.controls="swipe";persist();syncControls()};$("controlButtons").onclick=()=>{data.controls="buttons";persist();syncControls()};touch.addEventListener?.("change",guide);
   function preview(){
-    const p=$("preview"),bounds=p.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),cw=Math.max(1,bounds.width||420),ch=Math.max(1,bounds.height||172);
+    const p=$("preview"),bounds=p.getBoundingClientRect();if(menu.hidden)return;const d=Math.min(window.devicePixelRatio||1,2),cw=Math.max(1,bounds.width||420),ch=Math.max(1,bounds.height||172);
     p.width=Math.round(cw*d);p.height=Math.round(ch*d);const pc=p.getContext("2d"),saved=ctx;ctx=pc;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cw,ch);
     const car=E.cars.find(c=>c.id===data.car)||E.cars[1],paint=E.paints.find(p=>p.id===data.paint),idx=E.cars.indexOf(car);
     // Orthographic three-quarter view: orthonormal horizontal/depth axes and elevation.
@@ -388,7 +397,7 @@
     ctx=saved;$("garageLabel").textContent=car.name;$("carIndex").textContent=(idx+1)+" / "+E.cars.length;
   }
   function stepCar(dir){const i=E.cars.findIndex(c=>c.id===data.car);data.car=E.cars[(i+dir+E.cars.length)%E.cars.length].id;$("car").value=data.car;persist();syncMenus();refreshWallet();preview()}
-  $("prevCar").onclick=()=>stepCar(-1);$("nextCar").onclick=()=>stepCar(1);window.addEventListener("resize",()=>{if(state==="menu")preview()});
+  $("prevCar").onclick=()=>stepCar(-1);$("nextCar").onclick=()=>stepCar(1);window.addEventListener("resize",()=>{if(state==="menu")preview()});if(window.ResizeObserver)new ResizeObserver(()=>{if(state==="menu")preview()}).observe($("preview"));
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;let installPrompt=null;if(ios&&!standalone&&location.protocol!=="file:")$("install").hidden=false;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").hidden=false});$("install").onclick=async()=>{if(!installPrompt){if(ios)$("notice").textContent="Safari: Поделиться → На экран «Домой»";return}await installPrompt.prompt();installPrompt=null;$("install").hidden=true};window.addEventListener("appinstalled",()=>{$("install").hidden=true;installPrompt=null});
   if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA",e)));
   refreshMenu();setState("menu");requestAnimationFrame(loop);
