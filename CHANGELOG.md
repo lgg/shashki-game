@@ -2,6 +2,12 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.5.2 — Menu typography and control selector polish
+
+- Replaced ambiguous score pictograms and refined the left column of the results sheet with consistent race iconography and larger Oswald labels.
+- Unified pause and result action typography, including the garage-without-reward action.
+- Centered the pause controls heading, removed the duplicate mode label, and consolidated the four input options into one icon-led selector.
+
 ## 0.5.1 — Race UI refinement
 
 - Centered the pause heading, live score and distance, and action labels; increased telemetry readability.
