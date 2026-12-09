@@ -42,13 +42,54 @@ async function smoke(browser,mobile){
     assert.equal(await toggle.getAttribute("data-target"),initial);
     await toggle.click();
     assert.equal(await page.locator("html").getAttribute("lang"),initial);
+    assert.match(await page.locator("#menu").evaluate(e=>getComputedStyle(e).fontFamily),/Oswald/);
+    assert.equal(await page.locator("#menu .car-rail #car + .select-trigger #garageLabel").count(),1);
+    assert.equal(await page.locator("#menu .control-choice .pit-icon").count(),4);
+    assert.equal(await page.locator("#difficulty [aria-pressed=true]").count(),1);
+    const choose=async(id,value)=>{
+      const trigger=page.locator("#"+id+" + .select-trigger");
+      await trigger.click();
+      const index=await page.locator("#"+id+" option").evaluateAll((nodes,v)=>nodes.findIndex(n=>n.value===v),value);
+      assert.ok(index>=0);
+      await page.locator("#list-"+id+" [role=option]").nth(index).click();
+      assert.equal(await page.locator("#"+id).inputValue(),value);
+      assert.equal(await trigger.getAttribute("aria-expanded"),"false");
+    };
+    await choose("lanes","4");
+    await choose("lanes","12");
+    await choose("mode","sprint");
+    await choose("mode","endless");
+    await choose("theme","night");
+    await choose("theme","auto");
+    const initialCar=await page.locator("#car").inputValue();
+    const anotherCar=await page.locator("#car option").evaluateAll((nodes,v)=>nodes.find(n=>n.value!==v).value,initialCar);
+    await choose("car",anotherCar);
+    await choose("car",initialCar);
     const previews=new Set();
     for(let i=0;i<11;i++){
       previews.add(await page.locator("#preview").evaluate(c=>c.toDataURL()));
       await page.locator("#nextCar").click();
     }
     assert.equal(previews.size,11,"each garage vehicle must render a distinct preview");
+    await page.locator("#menu").evaluate(e=>e.scrollTop=0);
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-garage.png"});
+    if(mobile){
+      await page.setViewportSize({width:320,height:640});
+      const widthCheck=await page.locator("#menu .sheet").evaluate(e=>{
+        const bounds=e.getBoundingClientRect();
+        return {width:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll("*")].filter(n=>!n.hidden&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().right>bounds.right+1).map(n=>({tag:n.tagName,id:n.id,cls:typeof n.className==="string"?n.className:"svg",right:n.getBoundingClientRect().right})).slice(0,12)};
+      });
+      assert.ok(widthCheck.scroll<=widthCheck.width,JSON.stringify(widthCheck));
+      await choose("lanes","3");
+      await choose("lanes","12");
+      await page.locator("#start").scrollIntoViewIfNeeded();
+      assert.equal(await page.locator("#start").isVisible(),true);
+      await page.locator("#menu").evaluate(e=>e.scrollTop=0);
+      await page.screenshot({path:screenshotDir+"/mobile-320-garage.png"});
+      await page.locator("#start").scrollIntoViewIfNeeded();
+      await page.screenshot({path:screenshotDir+"/mobile-320-garage-bottom.png"});
+      await page.setViewportSize({width:390,height:844});
+    }
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
     assert.equal(await page.locator("#hp").textContent(),"3/3");
@@ -183,6 +224,7 @@ async function smoke(browser,mobile){
       await context.setOffline(true);
       await page.reload({waitUntil:"load"});
       await page.locator("#menu").waitFor({state:"visible"});
+      assert.match(await page.locator("#menu").evaluate(e=>getComputedStyle(e).fontFamily),/Oswald/);
       assert.equal(await page.locator("#controlSwipe").getAttribute("aria-pressed"),"true");
       await page.locator("#start").click();
       await page.locator("#hud").waitFor({state:"visible"});
