@@ -1,11 +1,11 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
 const base=process.env.GAME_URL||"http://127.0.0.1:4173/";
 const screenshotDir="test-artifacts";
 
 async function smoke(browser,mobile){
-  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:"ru-RU",serviceWorkers:"allow"}:{viewport:{width:1280,height:900},locale:"en-US",serviceWorkers:"allow"});
+  const context=await browser.newContext(mobile?{...devices["Pixel 7"],viewport:{width:390,height:844},deviceScaleFactor:2,locale:"ru-RU",serviceWorkers:"allow"}:{viewport:{width:1280,height:900},locale:"en-US",serviceWorkers:"allow"});
   const errors=[];
   try{
     await context.addInitScript(({mobile})=>{
@@ -46,7 +46,9 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#dev").count(),0);
     assert.equal(await page.locator("#lanes").inputValue(),"12");
     assert.equal(await page.locator("#controlAuto").getAttribute("aria-pressed"),"true");
-    assert.equal(await page.locator("#stage").getAttribute("data-controls"),mobile?"swipe":"keyboard");
+    const capabilities=await page.evaluate(()=>({ua:navigator.userAgent,touch:navigator.maxTouchPoints,coarse:matchMedia("(pointer: coarse)").matches,fine:matchMedia("(pointer: fine)").matches,width:innerWidth}));
+    if(mobile)assert.ok(capabilities.touch>0&&/Android|Mobile/i.test(capabilities.ua),JSON.stringify(capabilities));
+    assert.equal(await page.locator("#stage").getAttribute("data-controls"),mobile?"swipe":"keyboard",JSON.stringify(capabilities));
     assert.deepEqual(await page.locator("#lanes option").evaluateAll(nodes=>nodes.map(n=>Number(n.value))),Array.from({length:10},(_,i)=>i+3));
     await toggle.click();
     assert.equal(await toggle.getAttribute("data-target"),initial);
