@@ -47,6 +47,7 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   const keys=await caches.keys();
   await Promise.all(keys.filter(key=>key!==cacheName&&key.startsWith("shashki-")&&key.endsWith("@"+scope)).map(key=>caches.delete(key)));
+  await self.clients.claim();
 })()));
 self.addEventListener("fetch",event=>{
   const request=event.request,u=new URL(request.url);

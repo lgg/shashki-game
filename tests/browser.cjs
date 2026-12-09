@@ -26,10 +26,9 @@ async function smoke(browser,mobile){
     assert.deepEqual(errors,[],"uncaught startup errors");
     try{await page.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==="activated"),null,{timeout:30000})}
     catch(error){console.error("Worker status:",await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {installing:r?.installing?.state,waiting:r?.waiting?.state,active:r?.active?.state,caches:await caches.keys()}}));throw error}
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==="activated");
     await diagnostics.detach();
-    await page.close();
-    page=observe(await context.newPage());
-    const controlled=await page.goto(base+"?perf=1");
+    const controlled=await page.reload();
     assert.ok(controlled?.fromServiceWorker(),"a fresh navigation must use the installed service worker");
     assert.ok(await page.evaluate(()=>navigator.serviceWorker.controller!==null),"the new document must be controlled");
     await page.locator("#menu").waitFor({state:"visible"});

@@ -12,7 +12,7 @@ const integrity=JSON.parse(code.match(/const INTEGRITY=(\{[\s\S]*?\});/)[1]);
 const assetBytes=url=>fs.readFileSync(path.join(root,new URL(url).pathname.slice("/game/".length)));
 const digest=bytes=>"sha256-"+crypto.createHash("sha256").update(bytes).digest("base64");
 function setup(networkVersion=version){
-  const handlers={},all=new Map(),networkRequests=[];
+  const handlers={},all=new Map(),networkRequests=[];let claims=0;
   let currentVersion=networkVersion,corruptPath=null,failCacheRead=false,failCacheWrite=false;
   const fetch=async request=>{
     networkRequests.push(request);
@@ -32,11 +32,11 @@ function setup(networkVersion=version){
     async delete(name){return all.delete(name)},
     async keys(){return [...all.keys()]}
   };
-  const self={registration:{scope},location:{origin:"https://example.test"},addEventListener:(name,fn)=>handlers[name]=fn};
+  const self={registration:{scope},location:{origin:"https://example.test"},clients:{async claim(){claims++}},addEventListener:(name,fn)=>handlers[name]=fn};
   vm.runInNewContext(code,{self,caches,URL,Request,Response,fetch,console,crypto:crypto.webcrypto,btoa:value=>Buffer.from(value,"latin1").toString("base64")});
   const dispatch=async name=>{let promise;handlers[name]({waitUntil:p=>promise=p});return promise};
   const request=async(relative,mode="cors")=>{let promise;handlers.fetch({request:{method:"GET",url:new URL(relative,scope).href,mode},respondWith:p=>promise=p});return promise};
-  return {all,networkRequests,dispatch,fetch:request,caches,setVersion:value=>currentVersion=value,corruptAsset:value=>corruptPath=value,failCache:(read,write)=>{failCacheRead=read;failCacheWrite=write}};
+  return {all,networkRequests,dispatch,fetch:request,caches,get claims(){return claims},setVersion:value=>currentVersion=value,corruptAsset:value=>corruptPath=value,failCache:(read,write)=>{failCacheRead=read;failCacheWrite=write}};
 }
 test("installation verifies all runtime bytes, reloads network assets, and caches one generation",async()=>{
   for(const [name,hash] of Object.entries(integrity))assert.equal(digest(fs.readFileSync(path.join(root,name))),hash,name);
@@ -59,11 +59,13 @@ test("a mismatched deployment or individual asset is rejected without erasing th
 });
 test("activation cleans only obsolete caches in this scope and does not force-update live clients",async()=>{
   const s=setup();await s.dispatch("install");
+  assert.equal(s.claims,0);
   const old="shashki-0.0.1@"+scope,other="shashki-0.0.1@https://example.test/other/";
   await s.caches.open(old);await s.caches.open(other);await s.caches.open("other-app");
   await s.dispatch("activate");
   assert.deepEqual((await s.caches.keys()).sort(),["shashki-"+version+"@"+scope,other,"other-app"].sort());
-  assert.equal(/\bskipWaiting\(|\bclients\.claim\(/.test(code),false);
+  assert.equal(/\bskipWaiting\(/.test(code),false);
+  assert.equal(s.claims,1);
 });
 test("an installed shell stays unchanged when the network deploys a newer release",async()=>{
   const s=setup();await s.dispatch("install");s.setVersion("0.0.0");
