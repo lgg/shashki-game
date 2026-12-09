@@ -2,6 +2,12 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.6.2 — Garage notifications and shield polish
+
+- Replaced inline garage messages with top-positioned, localized, self-dismissing in-game notifications; added semantic icons, screen-reader announcements and reduced-motion handling.
+- Refined shield inventory, equip state and purchase controls, including readable unavailable purchase styling.
+- Removed the unnecessary slogan width limit and scaled the type to fit a single line on supported screen widths. Traffic difficulty styling is unchanged.
+
 ## 0.6.1 — Garage refinement
 
 - Centered setup captions, selected values and list options; unified section headings, improved garage labels and typography.
