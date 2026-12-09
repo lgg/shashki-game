@@ -1,0 +1,39 @@
+name: Gameplay verification
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Model and version checks
+        run: node --test tests/model.test.cjs
+      - name: Install development-only Chromium tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/shashki-browser" --no-save --ignore-scripts playwright@1.51.1
+          "$RUNNER_TEMP/shashki-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Browser and offline smoke checks
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/shashki-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          PLAYWRIGHT_MODULE="$RUNNER_TEMP/shashki-browser/node_modules/playwright" node tests/browser.cjs
+      - name: Browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gameplay-screenshots
+          path: test-artifacts/
+          if-no-files-found: ignore
