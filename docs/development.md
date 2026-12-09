@@ -44,7 +44,7 @@ Open [the built-in model self-test](http://127.0.0.1:4173/?test=1). The game dis
 
 For gameplay changes, also manually check:
 
-- Endless and sprint modes; each difficulty; normal lane counts and the experimental lane option.
+- Endless and sprint modes; each difficulty; all lane counts from 3 to 12.
 - Touch and keyboard input, both control modes, drift, nitro, shield, pause and results.
 - All garage previews, paint selection, local currency and persistence after reload.
 - Mobile portrait layout, sound and reduced effects.

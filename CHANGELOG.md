@@ -2,6 +2,12 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.4.2 — Race instruments and settings
+
+- Reworked the in-race HUD and controls with angular motorsport bezels, health segments and live power meters.
+- Exposed all 3–12 lane counts in the regular selector; removed the experimental toggle.
+- Moved language switching into the settings row as a single alternate-language flag.
+
 ## 0.4.1 — Languages and menu polish
 
 - Added complete Russian and English UI localization, browser language detection and a persistent flag switch.
