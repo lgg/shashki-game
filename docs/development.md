@@ -55,7 +55,7 @@ For gameplay changes, also manually check:
 - Mobile portrait layout, sound and reduced effects.
 - PWA installation and offline launch after successful initial caching.
 
-The embedded self-test verifies the model. The Node suite additionally covers slow encounters, fatal collisions, extended routes, failed writes, stale-tab conflicts, corrupted saves, cache integrity and version-isolated recovery. Chromium smoke tests cover garage rendering, input, pause/result transitions, persistence and offline reload in an emulated mobile viewport. They are not real-device acceptance, a visual quality benchmark or a measured mobile FPS guarantee. Real-device playtesting remains necessary.
+The embedded self-test verifies the model. The Node suite additionally covers slow encounters, fatal collisions, extended routes, failed writes, stale-tab conflicts, corrupted saves, cache integrity and version-isolated recovery. Chromium smoke tests cover garage rendering, input, pause/result transitions, persistence and offline reload in an emulated mobile viewport, concurrent purchases from two actual pages, and interrupted legacy-worker migration with offline gameplay. The legacy worker fixture is the unmodified 0.6.2 worker, with a minimal initial document served by the test. They are not real-device acceptance, a visual quality benchmark or a measured mobile FPS guarantee. Real-device playtesting remains necessary.
 
 ## Static hosting
 

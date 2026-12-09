@@ -91,3 +91,9 @@ test("a cache access failure does not block a verified online asset",async()=>{
   s.setVersion("0.0.0");
   assert.equal((await s.fetch("index.html","navigate")).type,"error");
 });
+test("a failed installation after cache writes does not destroy a previous generation",async()=>{
+  const s=setup(),old="shashki-0.6.3@"+scope;
+  await s.caches.open(old);s.failCache(false,true);
+  await assert.rejects(s.dispatch("install"),/cache write failure/);
+  assert.deepEqual(await s.caches.keys(),[old]);
+});
