@@ -114,6 +114,13 @@ async function smoke(browser,mobile){
     await page.locator("#usePack").check();await page.locator("#usePack").uncheck();
     await page.locator("#menuScroll").evaluate(e=>e.scrollTop=0);
     await choose("lanes","4");
+    const laneTrigger=page.locator("#lanes + .select-trigger");
+    await laneTrigger.focus();await page.keyboard.press("ArrowDown");
+    assert.equal(await laneTrigger.getAttribute("aria-expanded"),"true");
+    await page.keyboard.press("Escape");assert.equal(await laneTrigger.evaluate(e=>e===document.activeElement),true);
+    await laneTrigger.press("ArrowDown");await page.keyboard.press("Tab");
+    assert.equal(await laneTrigger.getAttribute("aria-expanded"),"false");
+    assert.equal(await page.locator("#paint + .select-trigger").evaluate(e=>e===document.activeElement),true);
     await choose("lanes","12");
     await choose("mode","sprint");
     await choose("mode","endless");
@@ -155,6 +162,7 @@ async function smoke(browser,mobile){
     await install.evaluate((e,hidden)=>e.hidden=hidden,wasHidden);await dockCheck();
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
+    assert.equal(await page.locator("#road").evaluate(e=>e===document.activeElement),true);
     assert.equal(await page.locator("#hp").textContent(),"3/3");
     assert.equal(await page.locator("#controls .control-key:visible").count(),mobile?0:5);
     assert.equal(await page.locator(".race-readout").first().evaluate(e=>getComputedStyle(e).textAlign),"center");
@@ -228,6 +236,7 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#controlButtons").getAttribute("aria-pressed"),"true");
     assert.equal(await page.locator("#pauseDistance").textContent(),beforeMode);
     await page.locator("#resume").click();
+    assert.equal(await page.locator("#road").evaluate(e=>e===document.activeElement),true);
     assert.equal(await page.locator("#controls .control-key:visible").count(),0);
     assert.equal(await page.locator("#left").isVisible(),true);
     await page.locator("#pauseBtn").click();
@@ -317,12 +326,20 @@ async function storageSmoke(browser){
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),230);
     await page.locator("#start").click();await page.locator("#pauseBtn").click();
     assert.equal(await page.locator("#toastMessage").textContent(),"Progress cannot be saved. Changes are temporary.");
+    assert.equal(await page.locator("#pauseNotice").textContent(),"Progress cannot be saved. Changes are temporary.");
     await page.locator("#bank").click();await page.locator("#result").waitFor({state:"visible"});
     assert.equal(await page.locator("#garageToast").isVisible(),true);
     assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
+    assert.equal(await page.locator("#resultNotice").textContent(),"Progress cannot be saved. Changes are temporary.");
+    const earned=Number((await page.locator("#finalCoins").textContent()).match(/\d+/)[0]);
     await page.evaluate(()=>window.failSave=false);await page.locator("#home").click();
     await page.locator("#sound").check();
-    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),130);
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),130+earned);
+    await page.locator("#garageToast").waitFor({state:"hidden"});
+    await page.evaluate(()=>localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:777})));
+    await page.locator("#sound").uncheck();
+    assert.equal(await page.locator("#toastMessage").textContent(),"Progress changed in another tab. Reload before saving.");
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),777);
   }finally{await context.close()}
 }
 

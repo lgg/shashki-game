@@ -3,7 +3,7 @@
   const $=id=>document.getElementById(id),{C,clamp}=E;
   const canvas=$("road");let ctx=canvas.getContext("2d",{alpha:false});const stage=$("stage"),menu=$("menu"),pause=$("pause"),result=$("result");
   const progress=Progress.open(()=>window.localStorage),store=progress.store,{safeInt}=Progress;
-  let saveProblem=progress.problem;
+  let saveProblem=progress.problem,updateReady=false;
   const touch=matchMedia("(pointer: coarse)"),noHover=matchMedia("(hover: none)"),fine=matchMedia("(pointer: fine)");
   const mobileDevice=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||(touch.matches&&!fine.matches)||(navigator.maxTouchPoints>0&&noHover.matches&&!fine.matches);
   const migrateControls=()=>["auto","keyboard","swipe","buttons"].includes(store.controlMode)?store.controlMode:store.controls==="swipe"?"swipe":store.controls==="buttons"?(mobileDevice?"buttons":"keyboard"):"auto";
@@ -14,6 +14,7 @@
   "Сохранённые данные повреждены. Загружены настройки по умолчанию.":"Saved progress is damaged. Defaults loaded.",
   "Прогресс изменён в другой вкладке. Перезагрузите игру перед сохранением.":"Progress changed in another tab. Reload before saving.",
   "В заезд":"Equip",
+  "Обновление готово. Закройте все вкладки игры и откройте её снова.":"Update ready. Close all game tabs and reopen.",
   "Игра установлена":"Game installed",
   "Не удалось открыть установку":"Could not open installation",
   "Самопроверка пройдена":"Self-test passed",
@@ -157,12 +158,14 @@
     if(!noticeKey)return;
     const message=t(noticeKey);
     $("toastMessage").textContent=message;
-    $("notice").textContent=message;
+    $("notice").textContent=state==="menu"?message:"";
+    $("pauseNotice").textContent=state==="paused"?message:"";
+    $("resultNotice").textContent=state==="result"?message:"";
   }
   function dismissNotice(){
     clearTimeout(noticeTimer);noticeTimer=null;noticeKey=null;
     $("garageToast").classList.remove("visible");
-    $("notice").textContent="";
+    for(const id of ["notice","pauseNotice","resultNotice"])$(id).textContent="";
   }
   function notify(key){
     clearTimeout(noticeTimer);noticeKey=key;
@@ -186,8 +189,9 @@
   }
   $("languageToggle").onclick=()=>{lang=lang==="ru"?"en":"ru";data.language=lang;persist();applyLanguage()};
   function persist(){
-    saveProblem=progress.save(data);
+    const previous=saveProblem;saveProblem=progress.save(data);
     if(saveProblem&&state!=="playing")notify(saveMessages[saveProblem]);
+    else if(previous&&noticeKey===saveMessages[previous])dismissNotice();
     return !saveProblem;
   }
   let m=null,state="menu",last=performance.now(),acc=0,renderScaleX=1,renderScaleY=1,fx=[],trails=[],flash=0,drag=null,audio=null;
@@ -212,7 +216,7 @@
   function sound(type){if(!data.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
     o.type=type==="hit"?"sawtooth":"sine";o.frequency.setValueAtTime(({hit:100,drift:260,nitro:150,shield:640,close:460,finish:760})[type]||300,now);o.frequency.exponentialRampToValueAtTime(type==="hit"?45:type==="nitro"?430:520,now+.11);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.15);o.connect(g);g.connect(audio.destination);o.start();o.stop(now+.16)}catch{}}
   function vibrate(ms){if(!data.reduce&&navigator.vibrate)navigator.vibrate(ms)}
-  function setState(next){const previous=state;state=next;dismissNotice();menu.hidden=next!=="menu";pause.hidden=next!=="paused";result.hidden=next!=="result";$("hud").hidden=next==="menu"||next==="result";$("controls").hidden=next!=="playing";$("pauseBtn").disabled=next!=="playing";if(next!=="playing"&&saveProblem)notify(saveMessages[saveProblem]);if(next==="paused"&&m){hud();setText($("pauseScore"),number(m.score));setText($("pauseDistance"),distance(Math.floor(m.distance/10)));$("resume").focus({preventScroll:true})}else if(next==="result")$("retry").focus({preventScroll:true});else if(next==="playing"&&previous==="paused")document.activeElement?.blur();else if(next==="menu"&&previous!=="menu")$("start").focus({preventScroll:true});acc=0;drag=null;last=performance.now();lastHud=0;frameCount=frameElapsed=drawCost=slowWindows=fastWindows=0;invalidate()}
+  function setState(next){const previous=state;state=next;dismissNotice();menu.hidden=next!=="menu";pause.hidden=next!=="paused";result.hidden=next!=="result";$("hud").hidden=next==="menu"||next==="result";$("controls").hidden=next!=="playing";$("pauseBtn").disabled=next!=="playing";if(next!=="playing"&&saveProblem)notify(saveMessages[saveProblem]);else if(next==="menu"&&updateReady)notify("Обновление готово. Закройте все вкладки игры и откройте её снова.");if(next==="paused"&&m){hud();setText($("pauseScore"),number(m.score));setText($("pauseDistance"),distance(Math.floor(m.distance/10)));$("resume").focus({preventScroll:true})}else if(next==="result")$("retry").focus({preventScroll:true});else if(next==="playing")canvas.focus({preventScroll:true});else if(next==="menu"&&previous!=="menu")$("start").focus({preventScroll:true});acc=0;drag=null;last=performance.now();lastHud=0;frameCount=frameElapsed=drawCost=slowWindows=fastWindows=0;invalidate()}
   function newRun(){closeMenus();let extra=$("usePack").checked&&data.pack>0;if(extra){data.pack--;if(!data.pack){$("usePack").checked=false;$("usePack").disabled=true}persist()}const seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;m=E.createRun({lanes:data.lanes,car:data.car,mode:data.mode,difficulty:data.difficulty,seed,extraShield:extra});fx=[];trails=[];flash=0;cameraX=0;cameraZoom=1;setState("playing");sound("nitro");hud()}
   function finish(){if(!m||state==="result")return;const gained=E.settle(m);data.coins=Math.min(1e9,data.coins+gained);data.records[key()]=Math.max(safeInt(data.records[key()]),m.score);persist();$("resultTitle").textContent=t(m.won?"Финиш!":m.hp<=0?"Заезд завершён":"Результат заезда");$("finalScore").textContent=number(m.score);$("finalCoins").textContent="+"+coins(gained);$("statPass").textContent=number(m.passes);$("statClose").textContent=number(m.close);$("statDrift").textContent=number(m.drifts);$("statCombo").textContent="×"+m.maxCombo;$("statDistance").textContent=distance(Math.floor(m.distance/10));$("statHits").textContent=number(m.hits);setState("result");hud()}
   function home(){closeMenus();m=null;fx=[];trails=[];cameraX=0;cameraZoom=1;setState("menu");refreshMenu()}
@@ -227,7 +231,7 @@
   $("buyPack").onclick=()=>{if(data.coins>=100&&data.pack<99){data.coins-=100;data.pack++;const saved=persist();refreshWallet();if(saved)notify("Дополнительный щит куплен")}};
   const actions={left:()=>E.change(m,-1),right:()=>E.change(m,1),drift:()=>E.armDrift(m),nitro:()=>E.nitro(m),shield:()=>E.shield(m)};
   function act(a){if(state==="playing"&&m){actions[a]();hud()}}
-  for(const a of Object.keys(actions))$(a).addEventListener("click",()=>act(a));
+  for(const a of Object.keys(actions))$(a).addEventListener("click",event=>{act(a);if(event.detail>0&&state==="playing")canvas.focus({preventScroll:true})});
   document.addEventListener("keydown",e=>{if(e.key==="Tab"&&(state==="paused"||state==="result")){const buttons=[...(state==="paused"?pause:result).querySelectorAll("button:not(:disabled)")],i=buttons.indexOf(document.activeElement);if(i<0||(!e.shiftKey&&i===buttons.length-1)||(e.shiftKey&&i===0)){e.preventDefault();buttons[e.shiftKey?buttons.length-1:0].focus()}return}if(state==="menu"||state==="result")return;if(e.repeat)return;const map={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",ShiftLeft:"drift",ShiftRight:"drift",Space:"nitro",KeyE:"shield"};if(e.code==="Escape"||e.code==="KeyP"){e.preventDefault();togglePause();return}if(map[e.code]&&state==="playing"){if(e.code==="Space"&&e.target instanceof HTMLButtonElement)return;e.preventDefault();act(map[e.code])}});
   canvas.addEventListener("pointerdown",e=>{if(state!=="playing"||effectiveControls()!=="swipe"||drag||e.isPrimary===false)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};try{canvas.setPointerCapture(e.pointerId)}catch{}});
   canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId||drag.moved)return;const x=e.clientX-drag.x,y=e.clientY-drag.y;if(Math.abs(x)>19&&Math.abs(x)>Math.abs(y)*1.1){drag.moved=true;act(x<0?"left":"right")}});
@@ -539,7 +543,7 @@
   function closeMenus(except){for(const item of menus)if(item!==except){item.popup.hidden=true;item.trigger.setAttribute("aria-expanded","false")}}
   for(const select of document.querySelectorAll(".select-wrap select")){
     const wrap=select.parentElement,trigger=document.createElement("button"),label=document.createElement("span"),popup=document.createElement("div");
-    trigger.type="button";trigger.className="select-trigger";if(select.id==="car")label.id="garageLabel";trigger.setAttribute("aria-label",select.getAttribute("aria-label"));trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls","list-"+select.id);trigger.append(label);trigger.insertAdjacentHTML("beforeend","<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>");
+    trigger.type="button";trigger.className="select-trigger";label.id=select.id==="car"?"garageLabel":select.id+"Value";trigger.setAttribute("aria-describedby",label.id);trigger.setAttribute("aria-label",select.getAttribute("aria-label"));trigger.setAttribute("aria-haspopup","listbox");trigger.setAttribute("aria-expanded","false");trigger.setAttribute("aria-controls","list-"+select.id);trigger.append(label);trigger.insertAdjacentHTML("beforeend","<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"/></svg>");
     popup.id="list-"+select.id;popup.className="select-menu";popup.hidden=true;popup.setAttribute("role","listbox");popup.setAttribute("aria-label",select.getAttribute("aria-label"));wrap.append(trigger,popup);wrap.classList.add("enhanced");select.tabIndex=-1;select.setAttribute("aria-hidden","true");
     const item={select,trigger,label,popup};menus.push(item);
     const open=()=>{closeMenus(item);popup.replaceChildren();for(const option of select.options){const b=document.createElement("button");b.type="button";b.setAttribute("role","option");b.setAttribute("aria-selected",String(option.selected));b.textContent=option.textContent;b.onclick=()=>{select.value=option.value;select.dispatchEvent(new Event("change",{bubbles:true}));syncMenus();closeMenus();trigger.focus()};popup.append(b)}popup.hidden=false;trigger.setAttribute("aria-expanded","true");const bounds=wrap.getBoundingClientRect(),viewport=$("menuScroll").getBoundingClientRect(),below=viewport.bottom-bounds.bottom-10,above=bounds.top-viewport.top-10,up=below<Math.min(popup.scrollHeight,210)&&above>below;popup.classList.toggle("up",up);popup.style.maxHeight=Math.max(44,Math.min(210,up?above:below))+"px";const selected=popup.querySelector('[aria-selected="true"]')||popup.firstElementChild;if(selected){selected.focus({preventScroll:true});popup.scrollTop=Math.max(0,selected.offsetTop-(popup.clientHeight-selected.offsetHeight)/2)}};
@@ -574,7 +578,16 @@
   function stepCar(dir){const i=E.cars.findIndex(c=>c.id===data.car);data.car=E.cars[(i+dir+E.cars.length)%E.cars.length].id;$("car").value=data.car;persist();syncMenus();refreshWallet();preview()}
   $("prevCar").onclick=()=>stepCar(-1);$("nextCar").onclick=()=>stepCar(1);window.addEventListener("resize",()=>{if(state==="menu")preview()});if(window.ResizeObserver)new ResizeObserver(()=>{if(state==="menu")preview()}).observe($("preview"));
   const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;let installPrompt=null;if(ios&&!standalone&&location.protocol!=="file:")$("install").hidden=false;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").hidden=false});$("install").onclick=async()=>{if(!installPrompt){if(ios)notify("Safari: Поделиться → На экран «Домой»");return}try{await installPrompt.prompt();installPrompt=null;$("install").hidden=true}catch{installPrompt=null;$("install").hidden=true;notify("Не удалось открыть установку")}};window.addEventListener("appinstalled",()=>{$("install").hidden=true;installPrompt=null;if(state==="menu")notify("Игра установлена")});
-  if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA",e)));
+  if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",async()=>{
+    try{
+      const registration=await navigator.serviceWorker.register("./sw.js");
+      const ready=()=>{updateReady=true;if(state==="menu"&&!saveProblem)notify("Обновление готово. Закройте все вкладки игры и откройте её снова.")};
+      const watch=worker=>{if(!worker)return;const changed=()=>{if(worker.state==="installed"&&navigator.serviceWorker.controller)ready()};worker.addEventListener("statechange",changed);changed()};
+      if(registration.waiting&&navigator.serviceWorker.controller)ready();
+      watch(registration.installing);
+      registration.addEventListener("updatefound",()=>watch(registration.installing));
+    }catch(error){console.warn("PWA",error)}
+  });
   applyLanguage();setState("menu");
-  if(new URLSearchParams(location.search).has("test")){try{console.info("Self-test:",E.tests());notify("Самопроверка пройдена")}catch(e){console.error("Self-test failed:",e);notify("Ошибка самопроверки")}}
+  if(new URLSearchParams(location.search).has("test")){try{console.info("Self-test:",E.tests());if(!saveProblem)notify("Самопроверка пройдена")}catch(e){console.error("Self-test failed:",e);notify("Ошибка самопроверки")}}
 })(ShashkiEngine, ShashkiProgress);
