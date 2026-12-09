@@ -1,5 +1,7 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
+const http=require("node:http");
+const path=require("node:path");
 const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
 const base=process.env.GAME_URL||"http://127.0.0.1:4173/";
 const screenshotDir="test-artifacts";
@@ -59,6 +61,7 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#paint option").first().textContent(),mobile?"Factory":"Заводской");
     assert.equal(await page.locator("#start").innerText(),mobile?"PLAY":"ИГРАТЬ");
     assert.equal(await page.locator(".wallet > div").first().evaluate(el=>getComputedStyle(el).justifyContent),"center");
+    await page.waitForFunction(value=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).language===value,other);
     await page.reload();
     assert.equal(await page.locator("html").getAttribute("lang"),other,"manual locale survives reload");
     assert.equal(await toggle.getAttribute("data-target"),initial);
@@ -102,6 +105,7 @@ async function smoke(browser,mobile){
     };
     const toast=page.locator("#garageToast");
     const toastCheck=async(kind,message)=>{
+      await page.waitForFunction(expected=>document.querySelector("#toastMessage").textContent===expected&&document.querySelector("#garageToast").classList.contains("visible"),message);
       await toast.waitFor({state:"visible"});
       assert.equal(await toast.getAttribute("data-kind"),kind);
       assert.equal(await page.locator("#toastMessage").textContent(),message);
@@ -302,6 +306,7 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#controlSwipe").getAttribute("aria-pressed"),"true");
     if(!mobile)await page.locator("#controlButtons").click();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
+    await page.waitForFunction(mode=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).controlMode===mode,mobile?"swipe":"buttons");
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")));
     assert.equal(stored.controlMode,mobile?"swipe":"buttons");
     assert.equal(stored.language,initial);
@@ -337,6 +342,7 @@ async function storageSmoke(browser){
     await page.locator("#menu").waitFor({state:"visible"});
     await page.evaluate(()=>window.failSave=true);
     await page.locator("#buyPack").click();
+    await page.waitForFunction(()=>document.querySelector("#garageToast").dataset.kind==="error"&&document.querySelector("#garageToast").classList.contains("visible"));
     await page.locator("#garageToast").waitFor({state:"visible"});
     assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
     assert.equal(await page.locator("#toastMessage").textContent(),"Progress cannot be saved. Changes are temporary.");
@@ -349,19 +355,98 @@ async function storageSmoke(browser){
     assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
     assert.equal(await page.locator("#resultNotice").textContent(),"Progress cannot be saved. Changes are temporary.");
     const earned=Number((await page.locator("#finalCoins").textContent()).match(/\d+/)[0]);
+    await page.evaluate(()=>navigator.locks.request("shashki.mvp.v1",()=>true));
     await page.evaluate(()=>window.failSave=false);await page.locator("#home").click();
     await page.locator("#sound").check();
+    await page.waitForFunction(expected=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins===expected,130+earned);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),130+earned);
     await page.locator("#garageToast").waitFor({state:"hidden"});
     await page.evaluate(()=>localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:777})));
     await page.locator("#sound").uncheck();
+    await page.waitForFunction(()=>document.querySelector("#toastMessage").textContent==="Progress changed in another tab. Reload before saving.");
     assert.equal(await page.locator("#toastMessage").textContent(),"Progress changed in another tab. Reload before saving.");
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),777);
   }finally{await context.close()}
 }
 
+async function concurrentSaveSmoke(browser){
+  const context=await browser.newContext({locale:"en-US"});
+  try{
+    await context.addInitScript(()=>{if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:230,sound:false}))});
+    const a=await context.newPage(),b=await context.newPage();
+    await Promise.all([a.goto(base),b.goto(base)]);
+    await Promise.all([a,b].map(page=>page.waitForFunction(()=>document.querySelector("#garageLabel")?.textContent.length>0)));
+    await a.evaluate(()=>{window.heldLock=navigator.locks.request("shashki.mvp.v1",()=>new Promise(resolve=>window.releaseSaveLock=resolve))});
+    await a.waitForFunction(()=>typeof window.releaseSaveLock==="function");
+    await Promise.all([a.locator("#buyPack").click(),b.locator("#buyPack").click()]);
+    assert.equal(await a.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),230,"writes must wait for the exclusive lock");
+    await a.evaluate(()=>window.releaseSaveLock());
+    await Promise.all([a,b].map(page=>page.waitForFunction(()=>["success","warning"].includes(document.querySelector("#garageToast").dataset.kind)&&document.querySelector("#garageToast").classList.contains("visible"))));
+    const kinds=await Promise.all([a,b].map(page=>page.locator("#garageToast").getAttribute("data-kind")));
+    assert.deepEqual(kinds.sort(),["success","warning"]);
+    const stored=await a.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")));
+    assert.equal(stored.coins,130);assert.equal(stored.pack,1);
+    console.log("Concurrent save smoke: OK");
+  }finally{await context.close()}
+}
+
+async function legacyMigrationSmoke(browser){
+  const root=path.join(__dirname,"..");
+  const legacy=fs.readFileSync(path.join(__dirname,"fixtures/sw-0.6.2.js"));
+  const oldShell='<!doctype html><meta charset="utf-8"><p class="version">0.6.2</p><script>navigator.serviceWorker.register("./sw.js")</script>';
+  const mime={".css":"text/css",".js":"application/javascript",".png":"image/png",".ttf":"font/ttf",".webmanifest":"application/manifest+json",".html":"text/html; charset=utf-8"};
+  const assets=new Set(["race-ui.css","garage-ui.css","assets/oswald.ttf","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"]);
+  let updated=false,failedUpdates=0;
+  const server=http.createServer((request,response)=>{
+    const name=new URL(request.url,"http://127.0.0.1").pathname.slice(1);
+    response.setHeader("Cache-Control","no-store");
+    if(name==="sw.js"){
+      if(updated){failedUpdates++;response.writeHead(503,{"Content-Type":"text/plain"});response.end("Interrupted worker update");return}
+      response.writeHead(200,{"Content-Type":"application/javascript"});response.end(legacy);return;
+    }
+    if(name===""||name==="index.html"){
+      response.writeHead(200,{"Content-Type":"text/html; charset=utf-8"});
+      response.end(updated?fs.readFileSync(path.join(root,"index.html")):oldShell);return;
+    }
+    if(assets.has(name)){response.writeHead(200,{"Content-Type":mime[path.extname(name)]});response.end(fs.readFileSync(path.join(root,name)));return}
+    response.writeHead(404);response.end();
+  });
+  await new Promise((resolve,reject)=>{server.once("error",reject);server.listen(0,"127.0.0.1",resolve)});
+  const origin="http://127.0.0.1:"+server.address().port+"/";
+  const context=await browser.newContext({locale:"en-US",serviceWorkers:"allow"});
+  try{
+    await context.addInitScript(()=>{if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:230,sound:false}))});
+    const page=await context.newPage(),errors=[];
+    page.on("pageerror",error=>errors.push(String(error)));
+    await page.goto(origin);
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==="activated");
+    assert.equal(await page.locator(".version").textContent(),"0.6.2");
+    updated=true;
+    const online=await page.reload();
+    assert.ok(online?.fromServiceWorker(),"legacy worker must fetch the new navigation");
+    await page.waitForFunction(()=>document.querySelector("#garageLabel")?.textContent.length>0);
+    assert.equal(await page.locator(".version").textContent(),"0.6.4");
+    assert.equal(await page.locator("#wallet").textContent(),"230");
+    await page.evaluate(async()=>{try{await (await navigator.serviceWorker.getRegistration()).update()}catch{}});
+    assert.ok(failedUpdates>0,"new worker installation must be interrupted");
+    const cached=await page.evaluate(async()=>({keys:await caches.keys(),version:(await (await (await caches.open("shashki-0.6.2")).match("./index.html")).text()).match(/<p class="version">([^<]+)/)?.[1]}));
+    assert.deepEqual(cached.keys,["shashki-0.6.2"]);assert.equal(cached.version,"0.6.4");
+    await context.setOffline(true);
+    const offline=await page.reload();
+    assert.ok(offline?.fromServiceWorker(),"offline navigation must use legacy worker cache");
+    await page.waitForFunction(()=>document.querySelector("#garageLabel")?.textContent.length>0);
+    assert.equal(await page.locator(".version").textContent(),"0.6.4");
+    assert.equal(await page.locator("#wallet").textContent(),"230");
+    assert.equal(await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family==="Oswald"&&f.status==="loaded")}),true);
+    await page.locator("#start").click();
+    await page.waitForFunction(()=>parseInt(document.querySelector("#distance").textContent,10)>0);
+    assert.deepEqual(errors,[]);
+    console.log("Interrupted legacy PWA migration smoke: OK");
+  }finally{await context.close();await new Promise(resolve=>server.close(resolve))}
+}
+
 (async()=>{
   fs.mkdirSync(screenshotDir,{recursive:true});
   const browser=await chromium.launch({headless:true});
-  try{await smoke(browser,false);await smoke(browser,true);await storageSmoke(browser)}finally{await browser.close()}
+  try{await smoke(browser,false);await smoke(browser,true);await storageSmoke(browser);await concurrentSaveSmoke(browser);await legacyMigrationSmoke(browser)}finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

@@ -12,13 +12,16 @@ test("scripts compile and runtime versions match",()=>{
   assert.ok(read("README.md").includes("version-v"+version+"-"));
   assert.ok(read("sw.js").includes('CACHE="shashki-'+version+'"'));
   assert.ok(read("CHANGELOG.md").includes("## "+version+" "));
+  assert.equal(html,require("../scripts/build-shell.cjs").build(),"generated shell must match its source modules");
   for(const name of ["base.css","race-ui.css","garage-ui.css","engine.js","progress.js","app.js"]){
-    assert.ok(html.includes("./"+name+"?v="+version),name);
-    assert.ok(read("sw.js").includes('"'+name+'"'),name);
+    const tag=name.endsWith(".css")?"style":"script";
+    assert.ok(html.includes("<"+tag+' data-source="'+name+'">\n'+read(name)+"</"+tag+">"),name);
     assert.ok(read(name).length>0);
   }
+  assert.doesNotMatch(html,/<script\b[^>]*\bsrc\s*=/i);
+  assert.doesNotMatch(html,/<link\b[^>]*\brel=["']stylesheet["']/i);
   assert.equal(JSON.parse(read("manifest.webmanifest")).start_url,"./");
-  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+  const ids=[...read("src/index.template.html").matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
   assert.equal(new Set(ids).size,ids.length);
 });
 test("deterministic generation, safe paths and gameplay regression suite",()=>{
@@ -82,4 +85,25 @@ test("extended routes across 90 additional car, lane and difficulty combinations
       assert.ok(!run.ended&&run.hp===run.maxHp,`route ${difficulty}/${lanes}/${seed}/${car}/${frame}`);
     }
   }
+});
+test("sprint completion and reward settlement across every lane count and difficulty",()=>{
+  let completed=0;
+  for(const difficulty of ["easy","normal","hard"])for(let lanes=3;lanes<=12;lanes++){
+    const car=engine.cars[(lanes+completed)%engine.cars.length].id;
+    const run=engine.createRun({lanes,car,difficulty,seed:8000+lanes,mode:"sprint"});
+    let lastChunk=-1,index=0,lane=run.target;
+    for(let frame=0;frame<3650&&!run.ended;frame++){
+      const chunk=run.chunks.find(c=>run.distance>=c.start&&run.distance<c.start+2400);
+      if(chunk&&lastChunk!==chunk.id){lastChunk=chunk.id;index=0;lane=run.target}
+      if(chunk&&!run.move&&index<80&&run.distance>=chunk.start+index*30){
+        const to=chunk.paths[index][lane];assert.ok(to>=0);
+        if(to===lane)index++;else{assert.ok(engine.change(run,Math.sign(to-lane)));lane=to;index+=5}
+      }
+      if(frame%600===0)engine.nitro(run);
+      engine.tick(run,1/60);run.events.length=0;
+    }
+    assert.ok(run.won&&run.ended&&run.hp===run.maxHp,`sprint ${difficulty}/${lanes}`);
+    assert.ok(run.time>=60&&run.time<60.04);assert.ok(engine.settle(run)>0);assert.equal(engine.settle(run),0);completed++;
+  }
+  assert.equal(completed,30);
 });

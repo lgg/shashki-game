@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.6.3-555555" alt="Version 0.6.3">
+    <img src="https://img.shields.io/badge/version-v0.6.4-555555" alt="Version 0.6.4">
     <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
     <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -69,11 +69,11 @@ SHASHKI is a Progressive Web App (PWA). On a compatible browser, open the hosted
 - **iOS (Safari):** tap **Share**, then **Add to Home Screen**.
 - **Desktop:** use the browser's install option where supported.
 
-Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup. The game warns if progress cannot be saved. The game notifies you when an update has downloaded. Close all open game tabs/windows and reopen the game to activate it.
+Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup. The game serializes progress writes between tabs using Web Locks; if another tab changed the save, or the browser cannot provide safe storage and locking, it warns instead of overwriting progress. The game notifies you when an update has downloaded. Close all open game tabs/windows and reopen the game to activate it.
 
 ## Run locally
 
-The game uses HTML, CSS and JavaScript with Canvas rendering. The gameplay model, browser adapter and progress storage are separate scripts. There is no package installation, build step or external runtime dependency.
+The game uses HTML, CSS and JavaScript with Canvas rendering. The gameplay model, browser adapter and progress storage are separate scripts. The published HTML embeds the runtime modules, so there is no package installation, build step or external runtime dependency for players.
 
 Clone the repository and start a local static server:
 

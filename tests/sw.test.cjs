@@ -41,15 +41,15 @@ function setup(networkVersion=version){
 test("installation verifies all runtime bytes, reloads network assets, and caches one generation",async()=>{
   for(const [name,hash] of Object.entries(integrity))assert.equal(digest(fs.readFileSync(path.join(root,name))),hash,name);
   const s=setup();await s.dispatch("install");
-  assert.equal(s.networkRequests.length,12);
+  assert.equal(s.networkRequests.length,6);
   assert.ok(s.networkRequests.every(r=>r.cache==="reload"&&r.mode==="same-origin"&&r.credentials==="same-origin"));
-  for(const name of ["base.css","race-ui.css","garage-ui.css","engine.js","progress.js","app.js"])assert.equal(await (await s.fetch(name+"?v="+version)).text(),fs.readFileSync(path.join(root,name),"utf8"));
+  for(const name of ["assets/oswald.ttf","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png"])assert.deepEqual(Buffer.from(await (await s.fetch(name)).arrayBuffer()),fs.readFileSync(path.join(root,name)));
   for(const url of ["./","./?perf=1","index.html?test=1"])assert.equal(await (await s.fetch(url,"navigate")).text(),fs.readFileSync(path.join(root,"index.html"),"utf8"));
   assert.equal(await s.fetch("elsewhere","navigate"),undefined);
-  assert.equal(await s.fetch("garage-ui.css?v=0.0.0"),undefined);
+  assert.equal(await s.fetch("app.js?v=0.6.3"),undefined);
 });
 test("a mismatched deployment or individual asset is rejected without erasing the previous generation",async()=>{
-  for(const broken of ["version","garage-ui.css"]){
+  for(const broken of ["version","assets/oswald.ttf"]){
     const s=setup(broken==="version"?"0.0.0":version),old="shashki-0.0.1@"+scope;
     if(broken!=="version")s.corruptAsset(broken);
     await s.caches.open(old);
@@ -70,24 +70,30 @@ test("activation cleans only obsolete caches in this scope and does not force-up
 test("an installed shell stays unchanged when the network deploys a newer release",async()=>{
   const s=setup();await s.dispatch("install");s.setVersion("0.0.0");
   assert.equal(await (await s.fetch("./","navigate")).text(),fs.readFileSync(path.join(root,"index.html"),"utf8"));
-  assert.equal(await (await s.fetch("app.js?v="+version)).text(),fs.readFileSync(path.join(root,"app.js"),"utf8"));
-  assert.equal(s.networkRequests.length,12);
+  assert.equal(await (await s.fetch("index.html","navigate")).text(),fs.readFileSync(path.join(root,"index.html"),"utf8"));
+  assert.equal(s.networkRequests.length,6);
 });
 test("a missing cached asset recovers only if its bytes match the installed release",async()=>{
   const s=setup();await s.dispatch("install");
-  const entries=s.all.get("shashki-"+version+"@"+scope),key=scope+"app.js?v="+version;
+  const entries=s.all.get("shashki-"+version+"@"+scope),key=scope+"index.html";
   entries.delete(key);
-  assert.equal(await (await s.fetch("app.js?v="+version)).text(),fs.readFileSync(path.join(root,"app.js"),"utf8"));
+  assert.equal(await (await s.fetch("index.html","navigate")).text(),fs.readFileSync(path.join(root,"index.html"),"utf8"));
   assert.ok(entries.has(key));
   entries.delete(key);s.setVersion("0.0.0");
-  assert.equal((await s.fetch("app.js?v="+version)).type,"error");
+  assert.equal((await s.fetch("index.html","navigate")).type,"error");
   assert.equal(entries.has(key),false);
 });
 test("a cache access failure does not block a verified online asset",async()=>{
   const s=setup();await s.dispatch("install");
   s.failCache(true,true);
-  const response=await s.fetch("app.js?v="+version);
-  assert.equal(await response.text(),fs.readFileSync(path.join(root,"app.js"),"utf8"));
+  const response=await s.fetch("index.html","navigate");
+  assert.equal(await response.text(),fs.readFileSync(path.join(root,"index.html"),"utf8"));
   s.setVersion("0.0.0");
-  assert.equal((await s.fetch("app.js?v="+version)).type,"error");
+  assert.equal((await s.fetch("index.html","navigate")).type,"error");
+});
+test("a failed installation after cache writes does not destroy a previous generation",async()=>{
+  const s=setup(),old="shashki-0.6.3@"+scope;
+  await s.caches.open(old);s.failCache(false,true);
+  await assert.rejects(s.dispatch("install"),/cache write failure/);
+  assert.deepEqual(await s.caches.keys(),[old]);
 });

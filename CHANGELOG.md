@@ -2,6 +2,12 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.6.4 — Atomic saves and legacy offline recovery
+
+- Serialize progress writes across current game tabs using Web Locks; warn instead of writing without safe locking or overwriting another tab's changes.
+- Generate the published HTML from separate source modules and styles so legacy network-first workers can cache a complete playable page even if the new worker installation is interrupted.
+- Add concurrency, generated-shell integrity and migration regression checks.
+
 ## 0.6.3 — Reliability and regression hardening
 
 - Prevent repeated damage from a single traffic vehicle, including contacts during temporary invulnerability; stop gameplay processing after a fatal collision.
