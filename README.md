@@ -69,7 +69,7 @@ SHASHKI is a Progressive Web App (PWA). On a compatible browser, open the hosted
 - **iOS (Safari):** tap **Share**, then **Add to Home Screen**.
 - **Desktop:** use the browser's install option where supported.
 
-Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup. The game warns if progress cannot be saved. To activate a downloaded update, close all open game tabs/windows and reopen the game.
+Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup. The game warns if progress cannot be saved. The game notifies you when an update has downloaded. Close all open game tabs/windows and reopen the game to activate it.
 
 ## Run locally
 
