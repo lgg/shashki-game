@@ -178,7 +178,7 @@
     for(const node of document.querySelectorAll("[data-i18n-aria]"))node.setAttribute("aria-label",t(node.dataset.i18nAria));
     const toggle=$("languageToggle"),target=lang==="ru"?"en":"ru",label=target==="ru"?"Русский":"English";
     toggle.dataset.target=target;toggle.setAttribute("aria-label",label);toggle.title=label;
-    for(const flag of toggle.querySelectorAll("[data-flag]"))flag.hidden=flag.dataset.flag!==target;
+    for(const flag of toggle.querySelectorAll("[data-flag]"))flag.toggleAttribute("hidden",flag.dataset.flag!==target);
     for(const item of menus){const label=item.select.getAttribute("aria-label");item.trigger.setAttribute("aria-label",label);item.popup.setAttribute("aria-label",label)}
     if(noticeKey)notify(noticeKey);
     closeMenus();refreshMenu();
