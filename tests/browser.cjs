@@ -101,8 +101,23 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#resume").evaluate(e=>e===document.activeElement),true);
     assert.equal(await page.locator(".race-menu-heading").first().evaluate(e=>getComputedStyle(e).justifyContent),"center");
     assert.equal(await page.locator("#bank").evaluate(e=>getComputedStyle(e).textAlign),"center");
+    for(const id of ["#bank","#quit","#home"]){
+      assert.equal(await page.locator(id).evaluate(e=>getComputedStyle(e).textTransform),"uppercase");
+      assert.match(await page.locator(id).evaluate(e=>getComputedStyle(e).fontFamily),/Oswald/);
+    }
+    assert.equal(await page.locator(".pause-controls-heading").evaluate(e=>getComputedStyle(e).textAlign),"center");
+    assert.equal(await page.locator("#pauseControlStatus").count(),0);
+    assert.equal(await page.locator("#pauseControlChoice .mode-icon").count(),4);
+    assert.equal(await page.locator("#pauseControlChoice [aria-pressed=true]").count(),1);
     assert.equal(await page.locator(".summary-metric").first().evaluate(e=>getComputedStyle(e).justifyItems),"center");
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-pause.png"});
+    if(mobile){
+      await page.setViewportSize({width:320,height:640});
+      assert.equal(await page.locator("#pauseControlChoice").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert.equal(await page.locator("#pause .race-menu-actions").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      await page.screenshot({path:screenshotDir+"/mobile-320-pause.png"});
+      await page.setViewportSize({width:390,height:844});
+    }
     const beforeMode=await page.locator("#pauseDistance").textContent();
     await page.locator("#pauseControlButtons").click();
     assert.equal(await page.locator("#stage").getAttribute("data-controls"),"buttons");
@@ -127,9 +142,17 @@ async function smoke(browser,mobile){
     await page.locator("#result").waitFor({state:"visible"});
     assert.match(await page.locator("#finalCoins").textContent(),mobile?/монет/:/coins?$/);
     assert.equal(await page.locator("#stats .race-stat").count(),6);
+    assert.equal(await page.locator("#stats .stat-icon").count(),6);
+    assert.match(await page.locator("#stats small").first().evaluate(e=>getComputedStyle(e).fontFamily),/Oswald/);
     assert.equal(await page.locator("#home").evaluate(e=>getComputedStyle(e).textTransform),"uppercase");
     assert.equal(await page.locator("#home").evaluate(e=>getComputedStyle(e).textAlign),"center");
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-result.png"});
+    if(mobile){
+      await page.setViewportSize({width:320,height:640});
+      assert.equal(await page.locator("#stats").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      await page.screenshot({path:screenshotDir+"/mobile-320-result.png"});
+      await page.setViewportSize({width:390,height:844});
+    }
     await page.locator("#home").click();
     await page.locator("#menu").waitFor({state:"visible"});
     await page.locator("#controlSwipe").click();
