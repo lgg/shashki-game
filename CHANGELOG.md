@@ -2,6 +2,12 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.6.1 — Garage refinement
+
+- Centered setup captions, selected values and list options; unified section headings, improved garage labels and typography.
+- Replaced traffic glyphs with distinct selected color treatments, redesigned shield purchase and utility switches, and moved context-sensitive input hints directly below controls.
+- Kept Play and supported installation actions in a dedicated bottom dock; settings scroll independently without overlapping the actions.
+
 ## 0.6.0 — Pit-lane garage redesign
 
 - Rebuilt the garage around the vehicle preview, an integrated model picker and a shared wallet/record instrument strip.

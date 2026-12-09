@@ -46,11 +46,34 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#menu .car-rail #car + .select-trigger #garageLabel").count(),1);
     assert.equal(await page.locator("#menu .control-choice .pit-icon").count(),4);
     assert.equal(await page.locator("#difficulty [aria-pressed=true]").count(),1);
+    assert.equal(await page.locator("#difficulty .flow-mark").count(),0);
+    for(const id of ["mode","lanes","paint","theme","car"]){
+      assert.equal(await page.locator("#"+id+" + .select-trigger").evaluate(e=>getComputedStyle(e).textAlign),"center");
+    }
+    assert.equal(await page.locator(".field-caption").first().evaluate(e=>getComputedStyle(e).justifyContent),"center");
+    assert.equal(await page.locator(".control-field > .guide").count(),2);
+    assert.equal(await page.locator(".control-field > .guide:visible").count(),1);
+    const dockCheck=async()=>{
+      const snapshot=()=>page.evaluate(()=>{
+        const s=document.querySelector("#menuScroll"),d=document.querySelector(".launch-dock"),p=document.querySelector("#start"),i=document.querySelector("#install"),last=document.querySelector("#menu .version");
+        return {scrollTop:s.scrollTop,max:s.scrollHeight-s.clientHeight,scrollBottom:s.getBoundingClientRect().bottom,dockTop:d.getBoundingClientRect().top,playTop:p.getBoundingClientRect().top,playBottom:p.getBoundingClientRect().bottom,dockBottom:d.getBoundingClientRect().bottom,installHidden:i.hidden,installBottom:i.getBoundingClientRect().bottom,lastBottom:last.getBoundingClientRect().bottom};
+      });
+      const before=await snapshot();
+      await page.locator("#menuScroll").evaluate(e=>e.scrollTop=e.scrollHeight);
+      const after=await snapshot();
+      assert.ok(Math.abs(before.playTop-after.playTop)<1,"Play must stay fixed while scrolling");
+      assert.ok(after.scrollBottom<=after.dockTop+1&&after.playBottom<=after.dockBottom+1,"dock must not overlap scrolling region");
+      assert.ok(after.lastBottom<=after.scrollBottom+1,"last settings item must be reachable");
+      if(!after.installHidden)assert.ok(after.installBottom<=after.dockBottom+1);
+      await page.locator("#menuScroll").evaluate(e=>e.scrollTop=0);
+    };
+    await dockCheck();
     const choose=async(id,value)=>{
       const trigger=page.locator("#"+id+" + .select-trigger");
       await trigger.click();
       const index=await page.locator("#"+id+" option").evaluateAll((nodes,v)=>nodes.findIndex(n=>n.value===v),value);
       assert.ok(index>=0);
+      assert.equal(await page.locator("#list-"+id+" [role=option]").first().evaluate(e=>getComputedStyle(e).textAlign),"center");
       await page.locator("#list-"+id+" [role=option]").nth(index).click();
       assert.equal(await page.locator("#"+id).inputValue(),value);
       assert.equal(await trigger.getAttribute("aria-expanded"),"false");
@@ -71,7 +94,7 @@ async function smoke(browser,mobile){
       await page.locator("#nextCar").click();
     }
     assert.equal(previews.size,11,"each garage vehicle must render a distinct preview");
-    await page.locator("#menu").evaluate(e=>e.scrollTop=0);
+    await page.locator("#menuScroll").evaluate(e=>e.scrollTop=0);
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-garage.png"});
     if(mobile){
       await page.setViewportSize({width:320,height:640});
@@ -82,14 +105,18 @@ async function smoke(browser,mobile){
       assert.ok(widthCheck.scroll<=widthCheck.width,JSON.stringify(widthCheck));
       await choose("lanes","3");
       await choose("lanes","12");
-      await page.locator("#start").scrollIntoViewIfNeeded();
+      await dockCheck();
       assert.equal(await page.locator("#start").isVisible(),true);
-      await page.locator("#menu").evaluate(e=>e.scrollTop=0);
+      await page.locator("#menuScroll").evaluate(e=>e.scrollTop=0);
       await page.screenshot({path:screenshotDir+"/mobile-320-garage.png"});
-      await page.locator("#start").scrollIntoViewIfNeeded();
+      await page.locator("#menuScroll").evaluate(e=>e.scrollTop=e.scrollHeight);
       await page.screenshot({path:screenshotDir+"/mobile-320-garage-bottom.png"});
       await page.setViewportSize({width:390,height:844});
     }
+    // Exercise both dock heights without assuming the browser exposes a real install prompt.
+    const install=page.locator("#install"),wasHidden=await install.evaluate(e=>e.hidden);
+    await install.evaluate(e=>e.hidden=false);await dockCheck();
+    await install.evaluate((e,hidden)=>e.hidden=hidden,wasHidden);await dockCheck();
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
     assert.equal(await page.locator("#hp").textContent(),"3/3");
