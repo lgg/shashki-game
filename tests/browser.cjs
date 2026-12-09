@@ -12,9 +12,18 @@ async function smoke(browser,mobile){
       if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",sound:false,coins:230}));
     },{mobile});
     const page=await context.newPage();
-    page.on("pageerror",error=>errors.push(String(error)));
+    page.on("pageerror",error=>{errors.push(String(error));console.error("Page error:",error)});
+    page.on("console",message=>{if(["error","warning"].includes(message.type()))console.log("Browser:",message.text())});
+    page.on("requestfailed",request=>console.error("Request failed:",request.url(),request.failure()?.errorText));
+    const diagnostics=await context.newCDPSession(page);
+    diagnostics.on("ServiceWorker.workerErrorReported",event=>console.error("Service worker error:",event.errorMessage));
+    await diagnostics.send("ServiceWorker.enable");
     await page.goto(base+"?perf=1");
-    await page.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==="activated"),null,{timeout:30000});
+    await page.waitForFunction(()=>document.querySelector("#garageLabel")?.textContent.length>0);
+    assert.deepEqual(errors,[],"uncaught startup errors");
+    try{await page.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==="activated"),null,{timeout:30000})}
+    catch(error){console.error("Worker status:",await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {installing:r?.installing?.state,waiting:r?.waiting?.state,active:r?.active?.state,caches:await caches.keys()}}));throw error}
+    await diagnostics.detach();
     await page.reload();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     await page.locator("#menu").waitFor({state:"visible"});

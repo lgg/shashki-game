@@ -20,15 +20,28 @@ const INTEGRITY={
   "icon-512.png": "sha256-UKRgV1dbawZlMme7ktsI25icyDeB0d0vgBrVdw/xiac="
 };
 const CORE=new Map(Object.entries(INTEGRITY).map(([path,integrity])=>[url("./"+path+(/\.(css|js)$/.test(path)?"?v="+VERSION:"")),integrity]));
-const requestFor=path=>new Request(path,{cache:"reload",integrity:CORE.get(path)});
+async function download(path){
+  const response=await fetch(new Request(path,{cache:"reload",mode:"same-origin",credentials:"same-origin"}));
+  if(!response.ok||response.status===206)throw new Error("Asset download failed: "+path+" ("+response.status+")");
+  const bytes=await response.clone().arrayBuffer();
+  const hash=await crypto.subtle.digest("SHA-256",bytes);
+  const integrity="sha256-"+btoa(String.fromCharCode(...new Uint8Array(hash)));
+  if(integrity!==CORE.get(path))throw new Error("Integrity mismatch: "+path);
+  return response;
+}
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const existed=await caches.has(cacheName);
   try{
+    const entries=await Promise.all([...CORE.keys()].map(async path=>[path,await download(path)]));
+    const document=entries.find(([path])=>path===shell)?.[1];
+    if(!document||!(await document.clone().text()).includes('<p class="version">'+VERSION+'</p>'))throw new Error("Unexpected game version");
     const cache=await caches.open(cacheName);
-    await cache.addAll([...CORE.keys()].map(requestFor));
-    const document=await cache.match(shell);
-    if(!document||!(await document.text()).includes('<p class="version">'+VERSION+'</p>'))throw new Error("Unexpected game version");
-  }catch(error){if(!existed)await caches.delete(cacheName);throw error}
+    for(const [path,response] of entries)await cache.put(path,response);
+  }catch(error){
+    console.error("SHASHKI: offline installation failed",error);
+    if(!existed)try{await caches.delete(cacheName)}catch(cleanupError){console.warn("SHASHKI: cache cleanup failed",cleanupError)}
+    throw error;
+  }
 })()));
 // The waiting worker activates only after the previous version's clients close.
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
@@ -50,10 +63,9 @@ self.addEventListener("fetch",event=>{
       if(cached)return cached;
     }catch(error){console.warn("SHASHKI: cache unavailable",error)}
     try{
-      const response=await fetch(requestFor(target));
-      if(!response.ok)return Response.error();
+      const response=await download(target);
       if(cache)try{await cache.put(target,response.clone())}catch(error){console.warn("SHASHKI: cache repair failed",error)}
       return response;
-    }catch{return Response.error()}
+    }catch(error){console.warn("SHASHKI: verified asset unavailable",target,error);return Response.error()}
   })());
 });

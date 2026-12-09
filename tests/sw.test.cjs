@@ -17,7 +17,6 @@ function setup(networkVersion=version){
   const fetch=async request=>{
     networkRequests.push(request);
     const bytes=currentVersion===version&&(!corruptPath||!request.url.includes(corruptPath))?assetBytes(request.url):Buffer.from("other version");
-    if(digest(bytes)!==request.integrity)throw Error("Integrity mismatch");
     return new Response(bytes);
   };
   const caches={
@@ -25,7 +24,6 @@ function setup(networkVersion=version){
       if(!all.has(name))all.set(name,new Map());
       const entries=all.get(name);
       return {
-        async addAll(requests){const next=await Promise.all(requests.map(async request=>[request.url,await fetch(request)]));for(const [key,value] of next)entries.set(key,value)},
         async match(key){if(failCacheRead)throw Error("cache read failure");return entries.get(key)?.clone()},
         async put(key,response){if(failCacheWrite)throw Error("cache write failure");entries.set(key,response)}
       };
@@ -35,7 +33,7 @@ function setup(networkVersion=version){
     async keys(){return [...all.keys()]}
   };
   const self={registration:{scope},location:{origin:"https://example.test"},addEventListener:(name,fn)=>handlers[name]=fn};
-  vm.runInNewContext(code,{self,caches,URL,Request,Response,fetch,console});
+  vm.runInNewContext(code,{self,caches,URL,Request,Response,fetch,console,crypto:crypto.webcrypto,btoa:value=>Buffer.from(value,"latin1").toString("base64")});
   const dispatch=async name=>{let promise;handlers[name]({waitUntil:p=>promise=p});return promise};
   const request=async(relative,mode="cors")=>{let promise;handlers.fetch({request:{method:"GET",url:new URL(relative,scope).href,mode},respondWith:p=>promise=p});return promise};
   return {all,networkRequests,dispatch,fetch:request,caches,setVersion:value=>currentVersion=value,corruptAsset:value=>corruptPath=value,failCache:(read,write)=>{failCacheRead=read;failCacheWrite=write}};
@@ -44,7 +42,7 @@ test("installation verifies all runtime bytes, reloads network assets, and cache
   for(const [name,hash] of Object.entries(integrity))assert.equal(digest(fs.readFileSync(path.join(root,name))),hash,name);
   const s=setup();await s.dispatch("install");
   assert.equal(s.networkRequests.length,12);
-  assert.ok(s.networkRequests.every(r=>r.cache==="reload"&&r.integrity.startsWith("sha256-")));
+  assert.ok(s.networkRequests.every(r=>r.cache==="reload"&&r.mode==="same-origin"&&r.credentials==="same-origin"));
   for(const name of ["base.css","race-ui.css","garage-ui.css","engine.js","progress.js","app.js"])assert.equal(await (await s.fetch(name+"?v="+version)).text(),fs.readFileSync(path.join(root,name),"utf8"));
   for(const url of ["./","./?perf=1","index.html?test=1"])assert.equal(await (await s.fetch(url,"navigate")).text(),fs.readFileSync(path.join(root,"index.html"),"utf8"));
   assert.equal(await s.fetch("elsewhere","navigate"),undefined);
