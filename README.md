@@ -35,7 +35,7 @@
 | | |
 | --- | --- |
 | **Two game modes** | Endless driving or a 60-second sprint. |
-| **Dynamic traffic** | Cars, trucks, buses and motorcycles with independent positions and speeds, lane preferences and spacing checks. Three difficulty levels and 3–6 lanes, with up to 12 in experimental mode. |
+| **Dynamic traffic** | Cars, trucks, buses and motorcycles with independent positions and speeds, lane preferences, safe distant lane changes and spacing checks. Three difficulty levels and 3–6 lanes, with up to 12 in experimental mode. |
 | **Arcade mechanics** | Overtakes, close-call bonuses, counter-steering drift animations, combos, health, nitro and shields. |
 | **Garage** | Choose from 11 stylized vehicles and six paint options. Spend earned in-game coins on paint and extra shields. |
 | **2.5D visuals** | Detailed procedural vehicle models, responsive perspective camera, lighting, tire trails and adaptive rendering quality. |

@@ -22,7 +22,8 @@ test("deterministic generation, safe paths and gameplay regression suite",()=>{
   const result=engine.tests();
   console.log(result);
   assert.equal(result.chunks,1920);
-  assert.equal(result.simulatedRuns,90);
+  assert.equal(result.simulatedRuns,150);
+  assert.ok(result.merges>0);
   assert.equal(result.mechanics,"OK");
   assert.ok(result.density.hard>result.density.normal&&result.density.normal>result.density.easy);
 });

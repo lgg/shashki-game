@@ -32,7 +32,12 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#drift").getAttribute("aria-pressed"),"true");
     if(mobile){
       const road=await page.locator("#road").boundingBox();
-      await page.touchscreen.tap(road.x+road.width*.7,road.y+road.height*.5);
+      const cdp=await context.newCDPSession(page);
+      const x=road.x+road.width*.45,y=road.y+road.height*.55;
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+65,y}]});
+      await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await cdp.detach();
     }else{
       await page.keyboard.press("ArrowRight");
       await page.locator("#left").click();
@@ -52,6 +57,9 @@ async function smoke(browser,mobile){
     await page.locator("#result").waitFor({state:"visible"});
     await page.locator("#home").click();
     await page.locator("#menu").waitFor({state:"visible"});
+    await page.locator("#controlSwipe").click();
+    assert.equal(await page.locator("#controlSwipe").getAttribute("aria-pressed"),"true");
+    if(!mobile)await page.locator("#controlButtons").click();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")));
     assert.equal(stored.controls,mobile?"swipe":"buttons");

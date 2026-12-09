@@ -36,7 +36,7 @@ node --test tests/model.test.cjs
 
 The optional Chromium smoke test uses Playwright as a development-only dependency. Start the static server above, install Playwright separately, then run `node tests/browser.cjs` (set `PLAYWRIGHT_MODULE` to an absolute module path if installed outside the project). The pull-request CI runs both checks and collects browser screenshots; it does not deploy the game.
 
-Add `?perf=1` to show measured animation-frame FPS, JavaScript/Canvas draw time and the current adaptive resolution percentage. This is diagnostic information, not a guarantee of 60 FPS. Record device, browser, lane count, difficulty and theme when reporting performance. The graphics quality adapts only during active runs.
+Add `?perf=1` to show measured animation-frame FPS, JavaScript/Canvas draw time and the current adaptive resolution percentage. This is diagnostic information, not a guarantee of 60 FPS. Record device, browser, lane count, difficulty and theme when reporting performance. The graphics quality adapts only during active runs. The idle garage and paused/result screens render only when invalidated. Traffic may make reserved distant adjacent-lane merges; both lanes are checked for spacing, and merges finish before the encounter region checked by the route solver.
 
 
 
