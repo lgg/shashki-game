@@ -128,9 +128,15 @@
   color: var(--race-ink);
 }
 .controls .direction .race-icon { width: 30px; height: 30px; }
+.controls .race-action { display: grid; grid-template-rows: 34px 15px 15px 3px; align-content: center; justify-items: center; }
+.controls .race-action > .race-icon, .controls .boost-dial { grid-row: 1; align-self: center; }
+.controls .race-action .action-name { grid-row: 2; }
+.controls .race-action .action-value { grid-row: 3; }
+.controls .race-action .power-meter { grid-row: 4; }
+.controls .race-action .control-key { grid-row: 5; }
 .controls .race-action .race-icon { width: 26px; height: 26px; color: var(--action-accent); }
 .controls .action-name {
-  font-weight: 600; font-size: 13px; line-height: 1.15;
+  font-weight: 600; font-size: 14px; line-height: 1.15;
   text-transform: uppercase; letter-spacing: .025em;
 }
 .controls .action-value { color: var(--action-accent); font-size: 13px; font-weight: 600; line-height: 1.1; white-space: nowrap; }
@@ -153,7 +159,7 @@
 .controls button:disabled:not(.active) { opacity: 1; color: var(--race-muted); }
 .controls button:disabled:not(.active) .action-value, .controls button:disabled:not(.active) .race-icon { color: var(--race-muted); }
 .controls button:disabled:not(.active).boost { box-shadow: inset 0 -3px 0 #627477; }
-.controls button.active { background: #24413a; }
+.controls button.active { opacity: 1; background: #24413a; }
 .controls #shield.active { background: #223b50; }
 .controls button.armed { background: #3a3227; }
 .controls button:not(:disabled):hover { background-color: #ffffff10; }
@@ -195,7 +201,7 @@
 .race-menu .resultstats small { color: var(--race-muted); font-size: 13px; }
 .race-menu .resultstats b { font-weight: 600; }
 .race-menu .resultcoin { margin-top: 6px; }
-@media (pointer:fine) { .controls .control-key { display: block; } .controls button { min-height: 104px; } }
+@media (pointer:fine) { .controls .control-key { display: block; } .controls button { min-height: 104px; } .controls .race-action { grid-template-rows: 34px 15px 15px 3px 11px; } }
 @media (max-width:350px) {
   .hud { left: 8px; right: 8px; }
   .race-head { gap: 7px; padding-inline: 8px; grid-template-columns: minmax(0,1fr) minmax(58px,.48fr) 44px; }
@@ -212,6 +218,8 @@
 }
 @media (max-height:620px) {
   .controls button { min-height: 76px; padding-block: 4px; }
+  .controls .race-action { grid-template-rows: 30px 14px 14px 3px; gap: 2px; }
+  @media (pointer:fine) { .controls .race-action { grid-template-rows: 30px 14px 14px 3px 11px; } }
   .boost-dial { height: 32px; } .boost-dial .race-icon { top: 9px; }
   .race-menu-heading { margin-bottom: 14px; }
   .pause-summary { margin-bottom: 16px; }

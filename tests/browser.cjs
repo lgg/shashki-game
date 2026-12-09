@@ -59,6 +59,8 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#controls").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
     await page.locator("#shield").click();
     await page.locator("#nitro").click();
+    assert.equal(await page.locator("#nitro").evaluate(e=>getComputedStyle(e).opacity),"1");
+    assert.equal(await page.locator("#shield").evaluate(e=>getComputedStyle(e).opacity),"1");
     await page.locator("#drift").click();
     assert.equal(await page.locator("#drift").getAttribute("aria-pressed"),"true");
     if(mobile){
@@ -77,6 +79,14 @@ async function smoke(browser,mobile){
     await page.waitForFunction(()=>parseInt(document.querySelector("#distance").textContent,10)>0);
     await page.waitForTimeout(2200);
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-run.png"});
+    if(mobile){
+      await page.setViewportSize({width:320,height:640});
+      assert.equal(await page.locator(".race-head").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert.equal(await page.locator(".race-telemetry").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert.equal(await page.locator("#controls").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      await page.screenshot({path:screenshotDir+"/mobile-320-run.png"});
+      await page.setViewportSize({width:390,height:844});
+    }
     await page.locator("#pauseBtn").click();
     await page.locator("#pause").waitFor({state:"visible"});
     assert.equal(await page.locator("#resume").evaluate(e=>e===document.activeElement),true);
