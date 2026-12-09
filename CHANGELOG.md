@@ -2,6 +2,13 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.5.1 — Race UI refinement
+
+- Centered the pause heading, live score and distance, and action labels; increased telemetry readability.
+- Replaced six isolated result tiles with a single race-statistics sheet and unified centered result actions.
+- Added automatic device-aware controls and manual Auto, Keys, Swipes, Buttons selection in the garage and pause menu. Touch modes hide keyboard prompts; choices persist without interrupting the current run.
+- Kept physics, rendering, scoring and local records unchanged.
+
 ## 0.5.0 — Race interface overhaul
 
 - Replaced individually framed HUD controls with a unified dashboard and control console; custom vector icons and a live nitro dial.
