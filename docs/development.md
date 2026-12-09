@@ -34,7 +34,7 @@ Open [the game](http://127.0.0.1:4173/) in a modern browser. No build is require
 
 ## Verification
 
-Run the dependency-free model and version checks with Node.js 22:
+Run the dependency-free model, persistence, offline-cache and version checks with Node.js 22:
 
 ```sh
 node --test tests/*.test.cjs
@@ -54,7 +54,7 @@ For gameplay changes, also manually check:
 - Mobile portrait layout, sound and reduced effects.
 - PWA installation and offline launch after successful initial caching.
 
-The embedded self-test verifies the model. Chromium smoke tests cover garage rendering, input, pause/result transitions, persistence and offline reload in an emulated mobile viewport. They are not real-device acceptance, a visual quality benchmark or a measured mobile FPS guarantee. Real-device playtesting remains necessary.
+The embedded self-test verifies the model. The Node suite additionally covers slow encounters, fatal collisions, extended routes, failed writes, stale-tab conflicts, corrupted saves, cache integrity and version-isolated recovery. Chromium smoke tests cover garage rendering, input, pause/result transitions, persistence and offline reload in an emulated mobile viewport. They are not real-device acceptance, a visual quality benchmark or a measured mobile FPS guarantee. Real-device playtesting remains necessary.
 
 ## Static hosting
 

@@ -43,12 +43,17 @@ self.addEventListener("fetch",event=>{
   if(!target)return;
   // All controlled shell requests belong to one installed version, including navigations.
   event.respondWith((async()=>{
-    const cache=await caches.open(cacheName),cached=await cache.match(target);
-    if(cached)return cached;
+    let cache;
+    try{
+      cache=await caches.open(cacheName);
+      const cached=await cache.match(target);
+      if(cached)return cached;
+    }catch(error){console.warn("SHASHKI: cache unavailable",error)}
     try{
       const response=await fetch(requestFor(target));
       if(!response.ok)return Response.error();
-      await cache.put(target,response.clone());return response;
+      if(cache)try{await cache.put(target,response.clone())}catch(error){console.warn("SHASHKI: cache repair failed",error)}
+      return response;
     }catch{return Response.error()}
   })());
 });

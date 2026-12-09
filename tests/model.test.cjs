@@ -55,3 +55,31 @@ test("fatal collision cannot collect a later pickup or advance scoring",()=>{
   assert.equal(m.hp,0);assert.ok(m.ended);assert.equal(m.hits,1);
   assert.equal(m.pickups,0);assert.equal(m.shieldCharges,1);assert.equal(m.score,0);
 });
+test("separate encounters can still deal damage after the immunity interval",()=>{
+  const m=slowEncounter();
+  for(let i=0;i<600;i++)engine.tick(m,1/120);
+  assert.equal(m.hp,3);
+  const next=slowEncounter().vehicles[0];
+  next.at=m.distance+300;next.lane=m.x;next.visualLane=m.x;
+  m.vehicles=[next];
+  for(let i=0;i<600;i++)engine.tick(m,1/120);
+  assert.equal(m.hits,2);assert.equal(m.hp,2);
+});
+test("extended routes across 90 additional car, lane and difficulty combinations",()=>{
+  for(const difficulty of ["easy","normal","hard"])for(let lanes=3;lanes<=12;lanes++)for(let seed=41;seed<44;seed++){
+    const car=engine.cars[(seed+lanes)%engine.cars.length].id;
+    const run=engine.createRun({lanes,seed,car,difficulty});
+    let lastChunk=-1,index=0,lane=run.target;
+    for(let frame=0;frame<7200;frame++){
+      const chunk=run.chunks.find(c=>run.distance>=c.start&&run.distance<c.start+2400);
+      if(chunk&&lastChunk!==chunk.id){lastChunk=chunk.id;index=0;lane=run.target}
+      if(chunk&&!run.move&&index<80&&run.distance>=chunk.start+index*30){
+        const to=chunk.paths[index][lane];assert.ok(to>=0,"route action");
+        if(to===lane)index++;else{assert.ok(engine.change(run,Math.sign(to-lane)));lane=to;index+=5}
+      }
+      if(frame%600===0)engine.nitro(run);
+      engine.tick(run,1/60);run.events.length=0;
+      assert.ok(!run.ended&&run.hp===run.maxHp,`route ${difficulty}/${lanes}/${seed}/${car}/${frame}`);
+    }
+  }
+});

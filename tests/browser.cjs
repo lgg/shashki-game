@@ -14,7 +14,7 @@ async function smoke(browser,mobile){
     const page=await context.newPage();
     page.on("pageerror",error=>errors.push(String(error)));
     await page.goto(base+"?perf=1");
-    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+    await page.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==="activated"),null,{timeout:30000});
     await page.reload();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     await page.locator("#menu").waitFor({state:"visible"});
