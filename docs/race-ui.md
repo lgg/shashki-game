@@ -1,0 +1,20 @@
+# SHASHKI race UI
+
+The visual source is the asphalt, lane markings and compact motorsport dashboard already present in the game. The race interface is a single instrument deck above and a shared control console below, not a row of floating cards. The lime nitro dial is the visual signature; no decorative borders or glows are added to compete with it.
+
+## Tokens and roles
+
+- Asphalt #142027 / deep #0c151c; warm white #f0f4e9; muted #a7b6b5; divider #627477.
+- Lime #c6fa61 = boost/primary; blue #8cceff = shield; red #ff8290 = critical health; amber #ffd08b = drift armed.
+- Self-hosted Oswald 200–700 for race numerals and menus (Latin and Cyrillic); original garage typography remains. Labels 11–13px, values 13–25px, score 32–46px, menu title 35–48px.
+- 8–12px edge insets plus safe-area constraints. Score and HP first; location/difficulty and aligned time/distance in second row. Pause is a separate tactile round control. Steering paddles flank a connected three-action dock; swipe mode hides paddles.
+- Actual state drives health pips, numeric HP, drift/boost/shield indicators. Disabled, active, armed, pressed and focus-visible are distinct; color is never the only status cue.
+- Pause uses a run summary, one bright resume action, and straight rectangular secondary actions with matching type and icon geometry. Result actions share the same components. Keyboard Tab stays inside modal; Escape resumes play.
+
+## Implementation and verification
+
+`index.html` owns semantic elements, language and state; `race-ui.css` owns presentation; inline SVG pictograms are original. No remote runtime font calls. Existing simulation and persistence are unchanged. HUD text/attributes are written only when their values change; updates retain the existing throttled presentation cadence.
+
+Check mobile 320/390px and desktop, both locales, swipe/buttons, safe-area placement, damage, charge depletion, pause focus order and resume, results, offline font loading, and long score strings.
+
+References consulted: [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design), [game-ui-design](https://github.com/jeremylongworth-source/AgentSkills/tree/main/skills/game-ui-design), [game-ui-ux](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/game-ui-ux). Font: [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald), SIL OFL 1.1, see assets/OFL-Oswald.txt.

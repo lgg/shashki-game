@@ -2,6 +2,13 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.5.0 — Race interface overhaul
+
+- Replaced individually framed HUD controls with a unified dashboard and control console; custom vector icons and a live nitro dial.
+- Introduced Oswald (Latin and Cyrillic) as a bundled race typeface, a clear score/health/telemetry hierarchy and dedicated pause control.
+- Rebuilt pause and result actions as a consistent motorsport menu, with a run summary and keyboard focus management.
+- Preserved game physics, balance, currency, records and existing controls.
+
 ## 0.4.2 — Race instruments and settings
 
 - Reworked the in-race HUD and controls with angular motorsport bezels, health segments and live power meters.
