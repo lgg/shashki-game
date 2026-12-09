@@ -2,6 +2,13 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.6.3 — Reliability and regression hardening
+
+- Prevent repeated damage from a single traffic vehicle, including contacts during temporary invulnerability; stop gameplay processing after a fatal collision.
+- Keep an installed PWA shell on one cache generation and activate updates after the previous game windows close. Version runtime CSS and scripts together, verify asset integrity and announce downloaded updates.
+- Report storage access, corruption and concurrent-tab conflicts without falsely reporting successful persistence; preserve existing saves when their contents cannot be read.
+- Separate gameplay, browser logic, progress storage and base styling; remove unreachable renderer code, improve focus handling and expand regression coverage.
+
 ## 0.6.2 — Garage notifications and shield polish
 
 - Replaced inline garage messages with top-positioned, localized, self-dismissing in-game notifications; added semantic icons, screen-reader announcements and reduced-motion handling.

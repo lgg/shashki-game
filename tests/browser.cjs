@@ -1,19 +1,36 @@
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
+const {chromium,devices}=require(process.env.PLAYWRIGHT_MODULE||"playwright");
 const base=process.env.GAME_URL||"http://127.0.0.1:4173/";
 const screenshotDir="test-artifacts";
 
 async function smoke(browser,mobile){
-  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:"ru-RU",serviceWorkers:"allow"}:{viewport:{width:1280,height:900},locale:"en-US",serviceWorkers:"allow"});
+  const context=await browser.newContext(mobile?{...devices["Pixel 7"],viewport:{width:390,height:844},deviceScaleFactor:2,locale:"ru-RU",serviceWorkers:"allow"}:{viewport:{width:1280,height:900},locale:"en-US",serviceWorkers:"allow"});
   const errors=[];
   try{
     await context.addInitScript(({mobile})=>{
       if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",sound:false,coins:230}));
     },{mobile});
-    const page=await context.newPage();
-    page.on("pageerror",error=>errors.push(String(error)));
+    const observe=page=>{
+      page.on("pageerror",error=>{errors.push(String(error));console.error("Page error:",error)});
+      page.on("console",message=>{if(["error","warning"].includes(message.type()))console.log("Browser:",message.text())});
+      page.on("requestfailed",request=>console.error("Request failed:",request.url(),request.failure()?.errorText));
+      return page;
+    };
+    let page=observe(await context.newPage());
+    const diagnostics=await context.newCDPSession(page);
+    diagnostics.on("ServiceWorker.workerErrorReported",event=>console.error("Service worker error:",event.errorMessage));
+    await diagnostics.send("ServiceWorker.enable");
+    if(mobile)await diagnostics.send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
     await page.goto(base+"?perf=1");
+    await page.waitForFunction(()=>document.querySelector("#garageLabel")?.textContent.length>0);
+    assert.deepEqual(errors,[],"uncaught startup errors");
+    try{await page.waitForFunction(()=>navigator.serviceWorker.getRegistration().then(r=>r?.active?.state==="activated"),null,{timeout:30000})}
+    catch(error){console.error("Worker status:",await page.evaluate(async()=>{const r=await navigator.serviceWorker.getRegistration();return {installing:r?.installing?.state,waiting:r?.waiting?.state,active:r?.active?.state,caches:await caches.keys()}}));throw error}
+    await page.waitForFunction(()=>navigator.serviceWorker.controller?.state==="activated");
+    const controlled=await page.reload();
+    assert.ok(controlled?.fromServiceWorker(),"a fresh navigation must use the installed service worker");
+    assert.ok(await page.evaluate(()=>navigator.serviceWorker.controller!==null),"the new document must be controlled");
     await page.locator("#menu").waitFor({state:"visible"});
     await page.waitForFunction(()=>document.querySelector("#garageLabel").textContent.length>0);
     const initial=mobile?"ru":"en",other=mobile?"en":"ru";
@@ -29,7 +46,9 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#dev").count(),0);
     assert.equal(await page.locator("#lanes").inputValue(),"12");
     assert.equal(await page.locator("#controlAuto").getAttribute("aria-pressed"),"true");
-    assert.equal(await page.locator("#stage").getAttribute("data-controls"),mobile?"swipe":"keyboard");
+    const capabilities=await page.evaluate(()=>({ua:navigator.userAgent,touch:navigator.maxTouchPoints,coarse:matchMedia("(pointer: coarse)").matches,fine:matchMedia("(pointer: fine)").matches,width:innerWidth}));
+    if(mobile)assert.ok(capabilities.touch>0&&/Android|Mobile/i.test(capabilities.ua),JSON.stringify(capabilities));
+    assert.equal(await page.locator("#stage").getAttribute("data-controls"),mobile?"swipe":"keyboard",JSON.stringify(capabilities));
     assert.deepEqual(await page.locator("#lanes option").evaluateAll(nodes=>nodes.map(n=>Number(n.value))),Array.from({length:10},(_,i)=>i+3));
     await toggle.click();
     assert.equal(await toggle.getAttribute("data-target"),initial);
@@ -111,6 +130,13 @@ async function smoke(browser,mobile){
     await page.locator("#usePack").check();await page.locator("#usePack").uncheck();
     await page.locator("#menuScroll").evaluate(e=>e.scrollTop=0);
     await choose("lanes","4");
+    const laneTrigger=page.locator("#lanes + .select-trigger");
+    await laneTrigger.focus();await page.keyboard.press("ArrowDown");
+    assert.equal(await laneTrigger.getAttribute("aria-expanded"),"true");
+    await page.keyboard.press("Escape");assert.equal(await laneTrigger.evaluate(e=>e===document.activeElement),true);
+    await laneTrigger.press("ArrowDown");await page.keyboard.press("Tab");
+    assert.equal(await laneTrigger.getAttribute("aria-expanded"),"false");
+    assert.equal(await page.locator("#paint + .select-trigger").evaluate(e=>e===document.activeElement),true);
     await choose("lanes","12");
     await choose("mode","sprint");
     await choose("mode","endless");
@@ -152,6 +178,7 @@ async function smoke(browser,mobile){
     await install.evaluate((e,hidden)=>e.hidden=hidden,wasHidden);await dockCheck();
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
+    assert.equal(await page.locator("#road").evaluate(e=>e===document.activeElement),true);
     assert.equal(await page.locator("#hp").textContent(),"3/3");
     assert.equal(await page.locator("#controls .control-key:visible").count(),mobile?0:5);
     assert.equal(await page.locator(".race-readout").first().evaluate(e=>getComputedStyle(e).textAlign),"center");
@@ -225,6 +252,7 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#controlButtons").getAttribute("aria-pressed"),"true");
     assert.equal(await page.locator("#pauseDistance").textContent(),beforeMode);
     await page.locator("#resume").click();
+    assert.equal(await page.locator("#road").evaluate(e=>e===document.activeElement),true);
     assert.equal(await page.locator("#controls .control-key:visible").count(),0);
     assert.equal(await page.locator("#left").isVisible(),true);
     await page.locator("#pauseBtn").click();
@@ -282,7 +310,8 @@ async function smoke(browser,mobile){
     assert.ok(Object.keys(stored.records).some(k=>k.startsWith("v4:")));
     if(mobile){
       await context.setOffline(true);
-      await page.reload({waitUntil:"load"});
+      const offlineResponse=await page.reload({waitUntil:"load"});
+      assert.ok(offlineResponse?.fromServiceWorker(),"offline navigation must come from the service worker");
       await page.locator("#menu").waitFor({state:"visible"});
       assert.match(await page.locator("#menu").evaluate(e=>getComputedStyle(e).fontFamily),/Oswald/);
       assert.equal(await page.locator("#controlSwipe").getAttribute("aria-pressed"),"true");
@@ -296,8 +325,43 @@ async function smoke(browser,mobile){
   }finally{await context.close()}
 }
 
+async function storageSmoke(browser){
+  const context=await browser.newContext({locale:"en-US"});
+  try{
+    await context.addInitScript(()=>{
+      localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:230,sound:false}));
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){if(window.failSave&&key==="shashki.mvp.v1")throw new Error("quota simulation");return set.call(this,key,value)};
+    });
+    const page=await context.newPage();await page.goto(base);
+    await page.locator("#menu").waitFor({state:"visible"});
+    await page.evaluate(()=>window.failSave=true);
+    await page.locator("#buyPack").click();
+    await page.locator("#garageToast").waitFor({state:"visible"});
+    assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
+    assert.equal(await page.locator("#toastMessage").textContent(),"Progress cannot be saved. Changes are temporary.");
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),230);
+    await page.locator("#start").click();await page.locator("#pauseBtn").click();
+    assert.equal(await page.locator("#toastMessage").textContent(),"Progress cannot be saved. Changes are temporary.");
+    assert.equal(await page.locator("#pauseNotice").textContent(),"Progress cannot be saved. Changes are temporary.");
+    await page.locator("#bank").click();await page.locator("#result").waitFor({state:"visible"});
+    assert.equal(await page.locator("#garageToast").isVisible(),true);
+    assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
+    assert.equal(await page.locator("#resultNotice").textContent(),"Progress cannot be saved. Changes are temporary.");
+    const earned=Number((await page.locator("#finalCoins").textContent()).match(/\d+/)[0]);
+    await page.evaluate(()=>window.failSave=false);await page.locator("#home").click();
+    await page.locator("#sound").check();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),130+earned);
+    await page.locator("#garageToast").waitFor({state:"hidden"});
+    await page.evaluate(()=>localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:777})));
+    await page.locator("#sound").uncheck();
+    assert.equal(await page.locator("#toastMessage").textContent(),"Progress changed in another tab. Reload before saving.");
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),777);
+  }finally{await context.close()}
+}
+
 (async()=>{
   fs.mkdirSync(screenshotDir,{recursive:true});
   const browser=await chromium.launch({headless:true});
-  try{await smoke(browser,false);await smoke(browser,true)}finally{await browser.close()}
+  try{await smoke(browser,false);await smoke(browser,true);await storageSmoke(browser)}finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

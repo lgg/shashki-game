@@ -3,7 +3,7 @@
 
   <h1>SHASHKI</h1>
 
-  <p><strong>Find your rhythm. Switch lanes. Build your combo.</strong></p>
+  <p><strong>Overtake. Switch lanes. Keep your combo.</strong></p>
 
   <p>A mobile-first arcade driving game with dynamic traffic, drifting and a stylized 2.5D road.<br>
   Chase your personal best, customize your car and keep the run alive.</p>
@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.6.2-555555" alt="Version 0.6.2">
+    <img src="https://img.shields.io/badge/version-v0.6.3-555555" alt="Version 0.6.3">
     <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
     <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -57,7 +57,7 @@ Open the [game](https://lgg.github.io/shashki-game/), choose a car, mode, traffi
 | Shield | Shield button | E |
 | Pause | Pause button | Esc / P |
 
-Hard difficulty gives every vehicle three health points. Records are tracked separately for different run configurations; 0.4.0 uses a new record category because traffic and scoring balance changed. Earlier records remain in local storage.
+Hard difficulty gives every vehicle three health points. Records are tracked separately by game mode, lane count, car and traffic difficulty. Earlier record categories remain in local storage.
 
 > SHASHKI is a playable preview. The game supports English and Russian; it detects the browser language and remembers manual selection. It is an arcade game set in a fictional environment, not a real-world driving simulator.
 
@@ -69,11 +69,11 @@ SHASHKI is a Progressive Web App (PWA). On a compatible browser, open the hosted
 - **iOS (Safari):** tap **Share**, then **Add to Home Screen**.
 - **Desktop:** use the browser's install option where supported.
 
-Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup.
+Offline play is available after the service worker successfully caches the game on the first online visit. Browser storage can be cleared by the user or browser, so local records are not a cloud backup. The game warns if progress cannot be saved. The game notifies you when an update has downloaded. Close all open game tabs/windows and reopen the game to activate it.
 
 ## Run locally
 
-The game uses HTML, CSS and JavaScript with Canvas rendering. There is no package installation, build step or external runtime dependency.
+The game uses HTML, CSS and JavaScript with Canvas rendering. The gameplay model, browser adapter and progress storage are separate scripts. There is no package installation, build step or external runtime dependency.
 
 Clone the repository and start a local static server:
 
