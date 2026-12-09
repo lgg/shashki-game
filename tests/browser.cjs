@@ -9,7 +9,7 @@ async function smoke(browser,mobile){
   const errors=[];
   try{
     await context.addInitScript(({mobile})=>{
-      if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,dev:true,difficulty:"hard",controls:mobile?"swipe":"buttons",sound:false}));
+      if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",controls:mobile?"swipe":"buttons",sound:false}));
     },{mobile});
     const page=await context.newPage();
     page.on("pageerror",error=>errors.push(String(error)));
@@ -19,7 +19,16 @@ async function smoke(browser,mobile){
     const initial=mobile?"ru":"en",other=mobile?"en":"ru";
     assert.equal(await page.locator("html").getAttribute("lang"),initial);
     assert.equal(await page.locator(".wallet small").first().textContent(),mobile?"Монеты":"Coins");
-    await page.locator(mobile?"#langEn":"#langRu").click();
+    const toggle=page.locator("#languageToggle");
+    assert.equal(await toggle.getAttribute("data-target"),other);
+    assert.equal(await toggle.locator("svg:visible").count(),1);
+    assert.equal(await toggle.locator("svg:visible").getAttribute("data-flag"),other);
+    assert.equal((await toggle.innerText()).trim(),"");
+    assert.equal(await page.locator("#dev").count(),0);
+    assert.equal(await page.locator("#lanes").inputValue(),"12");
+    assert.deepEqual(await page.locator("#lanes option").evaluateAll(nodes=>nodes.map(n=>Number(n.value))),Array.from({length:10},(_,i)=>i+3));
+    await toggle.click();
+    assert.equal(await toggle.getAttribute("data-target"),initial);
     assert.equal(await page.locator("html").getAttribute("lang"),other);
     assert.equal(await page.locator("#mode option").first().textContent(),mobile?"Endless":"Бесконечный");
     assert.equal(await page.locator("#mode + .select-trigger").getAttribute("aria-label"),mobile?"Mode":"Режим");
@@ -28,7 +37,8 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator(".wallet > div").first().evaluate(el=>getComputedStyle(el).justifyContent),"center");
     await page.reload();
     assert.equal(await page.locator("html").getAttribute("lang"),other,"manual locale survives reload");
-    await page.locator(mobile?"#langRu":"#langEn").click();
+    assert.equal(await toggle.getAttribute("data-target"),initial);
+    await toggle.click();
     assert.equal(await page.locator("html").getAttribute("lang"),initial);
     const previews=new Set();
     for(let i=0;i<11;i++){
@@ -40,6 +50,10 @@ async function smoke(browser,mobile){
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
     assert.equal(await page.locator("#hp").textContent(),"♥♥♥");
+    assert.equal(await page.locator("#healthTrack").evaluate(e=>e.style.getPropertyValue("--hp-ratio")),"1");
+    assert.equal(await page.locator("#nitro").evaluate(e=>e.style.getPropertyValue("--charge")),"1");
+    assert.equal(await page.locator(".power-meter").count(),3);
+    assert.equal(await page.locator("#controls").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
     await page.locator("#shield").click();
     await page.locator("#nitro").click();
     await page.locator("#drift").click();
@@ -79,6 +93,8 @@ async function smoke(browser,mobile){
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")));
     assert.equal(stored.controls,mobile?"swipe":"buttons");
     assert.equal(stored.language,initial);
+    assert.equal(stored.lanes,12);
+    assert.equal("dev" in stored,false);
     assert.ok(Object.keys(stored.records).some(k=>k.startsWith("v4:")));
     if(mobile){
       await context.setOffline(true);
