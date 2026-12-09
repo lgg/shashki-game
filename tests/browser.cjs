@@ -75,13 +75,19 @@ async function smoke(browser,mobile){
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-garage.png"});
     if(mobile){
       await page.setViewportSize({width:320,height:640});
-      assert.equal(await page.locator("#menu .sheet").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      const widthCheck=await page.locator("#menu .sheet").evaluate(e=>{
+        const bounds=e.getBoundingClientRect();
+        return {width:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll("*")].filter(n=>!n.hidden&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().right>bounds.right+1).map(n=>({tag:n.tagName,id:n.id,cls:typeof n.className==="string"?n.className:"svg",right:n.getBoundingClientRect().right})).slice(0,12)};
+      });
+      assert.ok(widthCheck.scroll<=widthCheck.width,JSON.stringify(widthCheck));
       await choose("lanes","3");
       await choose("lanes","12");
       await page.locator("#start").scrollIntoViewIfNeeded();
       assert.equal(await page.locator("#start").isVisible(),true);
       await page.locator("#menu").evaluate(e=>e.scrollTop=0);
       await page.screenshot({path:screenshotDir+"/mobile-320-garage.png"});
+      await page.locator("#start").scrollIntoViewIfNeeded();
+      await page.screenshot({path:screenshotDir+"/mobile-320-garage-bottom.png"});
       await page.setViewportSize({width:390,height:844});
     }
     await page.locator("#start").click();
