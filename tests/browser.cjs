@@ -9,7 +9,7 @@ async function smoke(browser,mobile){
   const errors=[];
   try{
     await context.addInitScript(({mobile})=>{
-      if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",sound:false}));
+      if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",sound:false,coins:230}));
     },{mobile});
     const page=await context.newPage();
     page.on("pageerror",error=>errors.push(String(error)));
@@ -17,6 +17,8 @@ async function smoke(browser,mobile){
     await page.locator("#menu").waitFor({state:"visible"});
     await page.waitForFunction(()=>document.querySelector("#garageLabel").textContent.length>0);
     const initial=mobile?"ru":"en",other=mobile?"en":"ru";
+    const sloganFits=()=>page.locator("#menu .sub").evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);return r.getClientRects().length===1&&r.getBoundingClientRect().width<=e.clientWidth+1});
+    assert.ok(await sloganFits(),"motto must fit in one line");
     assert.equal(await page.locator("html").getAttribute("lang"),initial);
     assert.equal(await page.locator(".wallet small").first().textContent(),mobile?"Монеты":"Coins");
     const toggle=page.locator("#languageToggle");
@@ -32,6 +34,7 @@ async function smoke(browser,mobile){
     await toggle.click();
     assert.equal(await toggle.getAttribute("data-target"),initial);
     assert.equal(await page.locator("html").getAttribute("lang"),other);
+    assert.ok(await sloganFits(),"translated motto must fit in one line");
     assert.equal(await page.locator("#mode option").first().textContent(),mobile?"Endless":"Бесконечный");
     assert.equal(await page.locator("#mode + .select-trigger").getAttribute("aria-label"),mobile?"Mode":"Режим");
     assert.equal(await page.locator("#paint option").first().textContent(),mobile?"Factory":"Заводской");
@@ -78,6 +81,35 @@ async function smoke(browser,mobile){
       assert.equal(await page.locator("#"+id).inputValue(),value);
       assert.equal(await trigger.getAttribute("aria-expanded"),"false");
     };
+    const toast=page.locator("#garageToast");
+    const toastCheck=async(kind,message)=>{
+      await toast.waitFor({state:"visible"});
+      assert.equal(await toast.getAttribute("data-kind"),kind);
+      assert.equal(await page.locator("#toastMessage").textContent(),message);
+      assert.equal(await page.locator("#notice").textContent(),message);
+      assert.equal(await toast.locator("[data-toast-icon]:visible").count(),1);
+      const bounds=await toast.boundingBox(),menu=await page.locator("#menu").boundingBox();
+      assert.ok(bounds.y-menu.y<40,"notification must be anchored to the top");
+    };
+    await choose("paint","red");
+    await toastCheck("success",mobile?"Цвет куплен!":"Paint purchased!");
+    await choose("paint","stock");
+    await page.locator("#buyPack").click();
+    await toastCheck("success",mobile?"Дополнительный щит куплен":"Extra shield purchased");
+    assert.equal(await page.locator("#packs").textContent(),"1");
+    assert.equal(await page.locator("#wallet").textContent(),"10");
+    assert.equal(await page.locator("#buyPack").isDisabled(),true);
+    await page.locator("#paint + .select-trigger").click();
+    const expensive=await page.locator("#paint option").evaluateAll(nodes=>nodes.findIndex(n=>n.value==="blue"));
+    await page.locator("#list-paint [role=option]").nth(expensive).click();
+    await toastCheck("warning",mobile?"Не хватает монет":"Not enough coins");
+    assert.equal(await page.locator("#paint").inputValue(),"stock");
+    await page.locator("#menuScroll").evaluate(e=>e.scrollTop=e.scrollHeight);
+    await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-toast.png"});
+    await toast.waitFor({state:"hidden",timeout:6000});
+    assert.equal(await page.locator("#notice").textContent(),"");
+    await page.locator("#usePack").check();await page.locator("#usePack").uncheck();
+    await page.locator("#menuScroll").evaluate(e=>e.scrollTop=0);
     await choose("lanes","4");
     await choose("lanes","12");
     await choose("mode","sprint");
@@ -98,6 +130,7 @@ async function smoke(browser,mobile){
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-garage.png"});
     if(mobile){
       await page.setViewportSize({width:320,height:640});
+      assert.ok(await sloganFits(),"motto must fit at 320px");
       const widthCheck=await page.locator("#menu .sheet").evaluate(e=>{
         const bounds=e.getBoundingClientRect();
         return {width:e.clientWidth,scroll:e.scrollWidth,overflow:[...e.querySelectorAll("*")].filter(n=>!n.hidden&&n.getBoundingClientRect().width>0&&n.getBoundingClientRect().right>bounds.right+1).map(n=>({tag:n.tagName,id:n.id,cls:typeof n.className==="string"?n.className:"svg",right:n.getBoundingClientRect().right})).slice(0,12)};
