@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.6.0-555555" alt="Version 0.6.0">
+    <img src="https://img.shields.io/badge/version-v0.6.1-555555" alt="Version 0.6.1">
     <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
     <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
