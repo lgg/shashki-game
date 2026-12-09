@@ -15,7 +15,7 @@ jobs:
         with:
           node-version: '22'
       - name: Model and version checks
-        run: node --test tests/model.test.cjs
+        run: node --test tests/*.test.cjs
       - name: Install development-only Chromium tooling
         run: |
           npm install --prefix "$RUNNER_TEMP/shashki-browser" --no-save --ignore-scripts playwright@1.51.1

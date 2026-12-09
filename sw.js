@@ -1,10 +1,30 @@
-const CACHE="shashki-0.6.2";
-const CORE=["./","./index.html","./race-ui.css","./garage-ui.css","./assets/oswald.ttf","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("shashki-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{
-  const r=e.request,u=new URL(r.url);if(r.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return;
-  if(r.mode==="navigate"){e.respondWith(fetch(r).then(async response=>{if(!response.ok)throw Error("Navigation unavailable");const c=await caches.open(CACHE);await c.put("./index.html",response.clone());return response}).catch(async()=>await caches.match("./index.html")||Response.error()));return}
-  if(!CORE.some(p=>new URL(p,self.registration.scope).href===u.href))return;
-  e.respondWith(caches.match(r).then(cached=>cached||fetch(r)));
+const CACHE="shashki-0.6.3";
+const VERSION=CACHE.slice("shashki-".length);
+const scope=self.registration.scope;
+const cacheName=CACHE+"@"+scope;
+const url=path=>new URL(path,scope).href;
+const shell=url("./index.html");
+const root=url("./");
+const CORE=["./index.html",...["base.css","race-ui.css","garage-ui.css","engine.js","progress.js","app.js"].map(path=>"./"+path+"?v="+VERSION),"./assets/oswald.ttf","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"].map(url);
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+  try{
+    const cache=await caches.open(cacheName);
+    await cache.addAll(CORE.map(path=>new Request(path,{cache:"reload"})));
+    const document=await cache.match(shell);
+    if(!document||!(await document.text()).includes('<p class="version">'+VERSION+'</p>'))throw new Error("Unexpected game version");
+  }catch(error){await caches.delete(cacheName);throw error}
+})()));
+// The waiting worker activates only after the previous version's clients close.
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+  const keys=await caches.keys();
+  await Promise.all(keys.filter(key=>key!==cacheName&&key.startsWith("shashki-")&&key.endsWith("@"+scope)).map(key=>caches.delete(key)));
+})()));
+self.addEventListener("fetch",event=>{
+  const request=event.request,u=new URL(request.url);
+  if(request.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(scope))return;
+  const navigation=request.mode==="navigate"&&(u.origin+u.pathname===root||u.origin+u.pathname===shell);
+  const target=navigation?shell:CORE.includes(u.href)?u.href:null;
+  if(!target)return;
+  // All controlled shell requests belong to one installed version, including navigations.
+  event.respondWith(caches.open(cacheName).then(cache=>cache.match(target)).then(response=>response||Response.error()));
 });

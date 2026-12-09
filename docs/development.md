@@ -6,7 +6,11 @@ SHASHKI is a static, mobile-first browser game. No package manager, bundler, ext
 
 | Path | Purpose |
 | --- | --- |
-| [index.html](../index.html) | Game UI, styles, rendering, input and gameplay engine. |
+| [index.html](../index.html) | Game UI markup and versioned runtime entrypoints. |
+| [engine.js](../engine.js) | Deterministic gameplay model and model checks. |
+| [app.js](../app.js) | Browser adapter, input, rendering and localization. |
+| [progress.js](../progress.js) | Local progress validation and persistence. |
+| `base.css`, `race-ui.css`, `garage-ui.css` | Shared, race and garage presentation. |
 | [manifest.webmanifest](../manifest.webmanifest) | PWA metadata, display mode and icons. |
 | [sw.js](../sw.js) | Offline caching for the game shell. |
 | `icon-*.png` | Game and installation icons. |
@@ -16,7 +20,7 @@ SHASHKI is a static, mobile-first browser game. No package manager, bundler, ext
 
 Race presentation lives in `race-ui.css` with a self-hosted Oswald font (SIL OFL); see [race UI design](race-ui.md) for visual rules and verification.
 
-The HTML contains a deterministic gameplay model (`createEngine`) and a browser adapter (`browserApp`) for rendering, input and persistence. The browser adapter owns RU/EN translations and locale detection; manual language choices are stored independently of gameplay record keys. When adding user-visible labels, update the translation dictionary and browser checks. The game uses local browser storage; records are not intended as trusted competitive scores.
+The deterministic gameplay model (`createEngine`) is independent of the browser adapter (`browserApp`). Progress persistence is isolated in `progress.js`. The browser adapter owns RU/EN translations and locale detection; manual language choices are stored independently of gameplay record keys. When adding user-visible labels, update the translation dictionary and browser checks. The game uses local browser storage; records are not intended as trusted competitive scores.
 
 ## Run locally
 
@@ -33,21 +37,19 @@ Open [the game](http://127.0.0.1:4173/) in a modern browser. No build is require
 Run the dependency-free model and version checks with Node.js 22:
 
 ```sh
-node --test tests/model.test.cjs
+node --test tests/*.test.cjs
 ```
 
 The optional Chromium smoke test uses Playwright as a development-only dependency. Start the static server above, install Playwright separately, then run `node tests/browser.cjs` (set `PLAYWRIGHT_MODULE` to an absolute module path if installed outside the project). The pull-request CI runs both checks and collects browser screenshots; it does not deploy the game.
 
 Add `?perf=1` to show measured animation-frame FPS, JavaScript/Canvas draw time and the current adaptive resolution percentage. This is diagnostic information, not a guarantee of 60 FPS. Record device, browser, lane count, difficulty and theme when reporting performance. The graphics quality adapts only during active runs. The idle garage and paused/result screens render only when invalidated. Traffic may make reserved distant adjacent-lane merges; both lanes are checked for spacing, and merges finish before the encounter region checked by the route solver.
 
-
-
-Open [the built-in model self-test](http://127.0.0.1:4173/?test=1). The game displays a self-test result in the menu. A failure is reported there as well.
+Open [the built-in model self-test](http://127.0.0.1:4173/?test=1). The game displays a self-test notification; detailed diagnostics are logged to the browser console.
 
 For gameplay changes, also manually check:
 
 - Endless and sprint modes; each difficulty; all lane counts from 3 to 12.
-- Touch and keyboard input, both control modes, drift, nitro, shield, pause and results.
+- Touch and keyboard input, all control modes, drift, nitro, shield, pause and results.
 - All garage previews, paint selection, local currency and persistence after reload.
 - Mobile portrait layout, sound and reduced effects.
 - PWA installation and offline launch after successful initial caching.
@@ -58,7 +60,7 @@ The embedded self-test verifies the model. Chromium smoke tests cover garage ren
 
 Serve the repository root as static files over HTTPS. For GitHub Pages, the intended configuration is **Deploy from a branch → master → / (root)**. No custom build workflow is required.
 
-When changing cached runtime assets, update the cache identifier in `sw.js` together with the application version as appropriate. Documentation-only edits do not require a game version or cache change.
+When changing cached runtime assets, update the cache identifier in `sw.js`, versioned asset URLs in `index.html`, README and changelog together. The installed worker serves one cached shell; a waiting update activates after all old controlled game tabs/windows close. Close and reopen the game to use the update. The versioned asset URLs also prevent the legacy worker from serving unversioned CSS for the first upgraded online page. Documentation-only edits do not require a game version or cache change.
 
 ## Contributing
 

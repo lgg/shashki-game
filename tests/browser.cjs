@@ -14,6 +14,9 @@ async function smoke(browser,mobile){
     const page=await context.newPage();
     page.on("pageerror",error=>errors.push(String(error)));
     await page.goto(base+"?perf=1");
+    await page.evaluate(()=>navigator.serviceWorker.ready.then(()=>true));
+    await page.reload();
+    await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     await page.locator("#menu").waitFor({state:"visible"});
     await page.waitForFunction(()=>document.querySelector("#garageLabel").textContent.length>0);
     const initial=mobile?"ru":"en",other=mobile?"en":"ru";
@@ -296,8 +299,35 @@ async function smoke(browser,mobile){
   }finally{await context.close()}
 }
 
+async function storageSmoke(browser){
+  const context=await browser.newContext({locale:"en-US"});
+  try{
+    await context.addInitScript(()=>{
+      localStorage.setItem("shashki.mvp.v1",JSON.stringify({coins:230,sound:false}));
+      const set=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){if(window.failSave&&key==="shashki.mvp.v1")throw new Error("quota simulation");return set.call(this,key,value)};
+    });
+    const page=await context.newPage();await page.goto(base);
+    await page.locator("#menu").waitFor({state:"visible"});
+    await page.evaluate(()=>window.failSave=true);
+    await page.locator("#buyPack").click();
+    await page.locator("#garageToast").waitFor({state:"visible"});
+    assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
+    assert.equal(await page.locator("#toastMessage").textContent(),"Progress cannot be saved. Changes are temporary.");
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),230);
+    await page.locator("#start").click();await page.locator("#pauseBtn").click();
+    assert.equal(await page.locator("#toastMessage").textContent(),"Progress cannot be saved. Changes are temporary.");
+    await page.locator("#bank").click();await page.locator("#result").waitFor({state:"visible"});
+    assert.equal(await page.locator("#garageToast").isVisible(),true);
+    assert.equal(await page.locator("#garageToast").getAttribute("data-kind"),"error");
+    await page.evaluate(()=>window.failSave=false);await page.locator("#home").click();
+    await page.locator("#sound").check();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")).coins),130);
+  }finally{await context.close()}
+}
+
 (async()=>{
   fs.mkdirSync(screenshotDir,{recursive:true});
   const browser=await chromium.launch({headless:true});
-  try{await smoke(browser,false);await smoke(browser,true)}finally{await browser.close()}
+  try{await smoke(browser,false);await smoke(browser,true);await storageSmoke(browser)}finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

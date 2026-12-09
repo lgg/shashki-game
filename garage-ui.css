@@ -116,7 +116,7 @@
 #menu input:disabled { opacity: .42; cursor: default; }
 #menu .language-toggle { display: grid; place-items: center; padding: 0; background: #19272e; min-width: 44px; min-height: 44px; }
 #menu .language-toggle svg { width: 26px; height: 18px; }
-#menu .garage-toast {
+.stage .garage-toast {
   --toast-accent: var(--race-shield);
   position: absolute; z-index: 40; top: max(10px,calc(env(safe-area-inset-top) + 8px)); left: max(12px,env(safe-area-inset-left)); right: max(12px,env(safe-area-inset-right));
   max-width: 420px; margin-inline: auto; min-height: 68px; display: grid; grid-template-columns: 40px minmax(0,1fr); align-items: center; gap: 12px; padding: 11px 15px;
@@ -125,19 +125,19 @@
   opacity: 0; visibility: hidden; transform: translateY(-12px);
   transition: opacity .18s ease, transform .22s ease, visibility 0s linear .22s;
 }
-#menu .garage-toast.visible { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
-#menu .garage-toast[data-kind=success] { --toast-accent: var(--race-boost); }
-#menu .garage-toast[data-kind=warning] { --toast-accent: var(--gold); }
-#menu .garage-toast[data-kind=error] { --toast-accent: var(--race-alert); }
-#menu .toast-symbol { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #111d23; color: var(--toast-accent); }
-#menu .toast-symbol span { display: grid; place-items: center; }
-#menu .toast-symbol svg { width: 27px; height: 27px; }
-#menu .toast-copy { display: grid; gap: 4px; min-width: 0; }
-#menu .toast-brand { font: 600 11px/1.15 var(--race-text); letter-spacing: .07em; color: var(--pit-dim); }
-#menu #toastMessage { font: 550 15px/1.35 var(--race-text); overflow-wrap: anywhere; }
-#menu .toast-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-#menu .garage-toast.no-motion { transition: none; transform: none; }
-@media (prefers-reduced-motion: reduce) { #menu .garage-toast { transition: none; transform: none; } }
+.stage .garage-toast.visible { opacity: 1; visibility: visible; transform: translateY(0); transition-delay: 0s; }
+.stage .garage-toast[data-kind=success] { --toast-accent: var(--race-boost); }
+.stage .garage-toast[data-kind=warning] { --toast-accent: var(--gold); }
+.stage .garage-toast[data-kind=error] { --toast-accent: var(--race-alert); }
+.stage .toast-symbol { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 9px; background: #111d23; color: var(--toast-accent); }
+.stage .toast-symbol span { display: grid; place-items: center; }
+.stage .toast-symbol svg { width: 27px; height: 27px; }
+.stage .toast-copy { display: grid; gap: 4px; min-width: 0; }
+.stage .toast-brand { font: 600 11px/1.15 var(--race-text); letter-spacing: .07em; color: var(--pit-dim); }
+.stage #toastMessage { font: 550 15px/1.35 var(--race-text); overflow-wrap: anywhere; }
+.stage .toast-live { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage .garage-toast.no-motion { transition: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .stage .garage-toast { transition: none; transform: none; } }
 #menu .pit-launch { display: grid; grid-template-columns: 28px minmax(0,1fr) 28px; align-items: center; justify-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 8px 16px; color: #17220d; background: var(--race-boost); clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); font: 600 27px/1.15 var(--race-type); letter-spacing: .035em; }
 #menu .pit-launch .pit-icon { width: 28px; height: 28px; }
 #menu .pit-launch:active { transform: translateY(1px); }
