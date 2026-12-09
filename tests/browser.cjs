@@ -49,13 +49,18 @@ async function smoke(browser,mobile){
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-garage.png"});
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
-    assert.equal(await page.locator("#hp").textContent(),"♥♥♥");
-    assert.equal(await page.locator("#healthTrack").evaluate(e=>e.style.getPropertyValue("--hp-ratio")),"1");
+    assert.equal(await page.locator("#hp").textContent(),"3/3");
+    assert.equal(await page.locator("#healthTrack .filled").count(),3);
+    assert.equal(await page.locator("#healthTrack").getAttribute("aria-valuenow"),"3");
     assert.equal(await page.locator("#nitro").evaluate(e=>e.style.getPropertyValue("--charge")),"1");
-    assert.equal(await page.locator(".power-meter").count(),3);
+    assert.equal(await page.locator(".power-meter").count(),2);
+    assert.equal(await page.locator(".boost-dial .arc-fill").count(),1);
+    assert.equal(await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family==="Oswald"&&f.status==="loaded")}),true);
     assert.equal(await page.locator("#controls").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
     await page.locator("#shield").click();
     await page.locator("#nitro").click();
+    assert.equal(await page.locator("#nitro").evaluate(e=>getComputedStyle(e).opacity),"1");
+    assert.equal(await page.locator("#shield").evaluate(e=>getComputedStyle(e).opacity),"1");
     await page.locator("#drift").click();
     assert.equal(await page.locator("#drift").getAttribute("aria-pressed"),"true");
     if(mobile){
@@ -74,8 +79,23 @@ async function smoke(browser,mobile){
     await page.waitForFunction(()=>parseInt(document.querySelector("#distance").textContent,10)>0);
     await page.waitForTimeout(2200);
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-run.png"});
+    if(mobile){
+      await page.setViewportSize({width:320,height:640});
+      assert.equal(await page.locator(".race-head").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert.equal(await page.locator(".race-telemetry").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      assert.equal(await page.locator("#controls").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      await page.screenshot({path:screenshotDir+"/mobile-320-run.png"});
+      await page.setViewportSize({width:390,height:844});
+    }
     await page.locator("#pauseBtn").click();
     await page.locator("#pause").waitFor({state:"visible"});
+    assert.equal(await page.locator("#resume").evaluate(e=>e===document.activeElement),true);
+    assert.equal(await page.locator("#pauseDistance").textContent(),await page.locator("#distance").textContent());
+    await page.keyboard.press("Shift+Tab");
+    assert.equal(await page.locator("#quit").evaluate(e=>e===document.activeElement),true);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator("#resume").evaluate(e=>e===document.activeElement),true);
+    await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-pause.png"});
     const distance=await page.locator("#distance").textContent();
     await page.waitForTimeout(200);
     assert.equal(await page.locator("#distance").textContent(),distance);
@@ -84,6 +104,7 @@ async function smoke(browser,mobile){
     await page.locator("#bank").click();
     await page.locator("#result").waitFor({state:"visible"});
     assert.match(await page.locator("#finalCoins").textContent(),mobile?/монет/:/coins?$/);
+    await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-result.png"});
     await page.locator("#home").click();
     await page.locator("#menu").waitFor({state:"visible"});
     await page.locator("#controlSwipe").click();
@@ -102,6 +123,7 @@ async function smoke(browser,mobile){
       await page.locator("#menu").waitFor({state:"visible"});
       await page.locator("#start").click();
       await page.locator("#hud").waitFor({state:"visible"});
+      assert.equal(await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family==="Oswald"&&f.status==="loaded")}),true);
       await page.waitForFunction(()=>parseInt(document.querySelector("#distance").textContent,10)>0);
     }
     assert.deepEqual(errors,[],"uncaught browser errors");

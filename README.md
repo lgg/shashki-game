@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.4.2-555555" alt="Version 0.4.2">
+    <img src="https://img.shields.io/badge/version-v0.5.0-555555" alt="Version 0.5.0">
     <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
     <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -36,7 +36,7 @@
 | --- | --- |
 | **Two game modes** | Endless driving or a 60-second sprint. |
 | **Dynamic traffic** | Cars, trucks, buses and motorcycles with independent positions and speeds, lane preferences, safe distant lane changes and spacing checks. Three difficulty levels and 3–12 lanes available directly in the garage. |
-| **Race instruments** | Angular motorsport HUD, health segments, live power meters and touch controls. |
+| **Race instruments** | Purpose-built race dashboard, shared control console, live nitro dial, segmented health and coordinated pause/result menus. |
 | **Arcade mechanics** | Overtakes, close-call bonuses, counter-steering drift animations, combos, health, nitro and shields. |
 | **Garage** | Choose from 11 stylized vehicles and six paint options. Spend earned in-game coins on paint and extra shields. |
 | **2.5D visuals** | Detailed procedural vehicle models, responsive perspective camera, lighting, tire trails and adaptive rendering quality. |
