@@ -5,14 +5,30 @@ const cacheName=CACHE+"@"+scope;
 const url=path=>new URL(path,scope).href;
 const shell=url("./index.html");
 const root=url("./");
-const CORE=["./index.html",...["base.css","race-ui.css","garage-ui.css","engine.js","progress.js","app.js"].map(path=>"./"+path+"?v="+VERSION),"./assets/oswald.ttf","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"].map(url);
+const INTEGRITY={
+  "index.html": "sha256-zL+xM4e/BgDqEEUMCCNdmdmUWyvxUske46axPvesAT4=",
+  "base.css": "sha256-ROD6AFk6y1WzatpgRynth+XzHe6JbjGe/ZnLAo4b43k=",
+  "race-ui.css": "sha256-7DMJxSbWFksZZ2ocMgZURyp96p6yrJapGRrc05A6C6Q=",
+  "garage-ui.css": "sha256-rz4ngbIH4ZgLubVke9SLNgCkeAS7tptc2s9d0ZVhAao=",
+  "engine.js": "sha256-sMINUGxJXos3qtw3HyU20UyzcppkOnecZ4IGNHQ9gxE=",
+  "progress.js": "sha256-p3pGql7PIVn/MJdH3wDKRN0N3kABSA5NqL3G8XDZM2w=",
+  "app.js": "sha256-mSlr9N167yaUBr9VmKoAucQ2prQhnyDjlkuMYJS5LpE=",
+  "assets/oswald.ttf": "sha256-WzjCRuJVoS9XEtZA1WvM7QRyRm/GiYPS0EEOwEV8KBc=",
+  "manifest.webmanifest": "sha256-ZDwqc2aiK3BI+Mt2OwEe3XNcfPRF78fx/uR7ejahs2E=",
+  "icon-180.png": "sha256-19V5jCKHXa5I3nWtwxKFnsjOMuGz9zxZWyPvQZ8BBc4=",
+  "icon-192.png": "sha256-TRJzD0cJj9Q8LGIwfQkEvmbYCMVXLshhIN+WSePUQik=",
+  "icon-512.png": "sha256-UKRgV1dbawZlMme7ktsI25icyDeB0d0vgBrVdw/xiac="
+};
+const CORE=new Map(Object.entries(INTEGRITY).map(([path,integrity])=>[url("./"+path+(/\.(css|js)$/.test(path)?"?v="+VERSION:"")),integrity]));
+const requestFor=path=>new Request(path,{cache:"reload",integrity:CORE.get(path)});
 self.addEventListener("install",event=>event.waitUntil((async()=>{
+  const existed=await caches.has(cacheName);
   try{
     const cache=await caches.open(cacheName);
-    await cache.addAll(CORE.map(path=>new Request(path,{cache:"reload"})));
+    await cache.addAll([...CORE.keys()].map(requestFor));
     const document=await cache.match(shell);
     if(!document||!(await document.text()).includes('<p class="version">'+VERSION+'</p>'))throw new Error("Unexpected game version");
-  }catch(error){await caches.delete(cacheName);throw error}
+  }catch(error){if(!existed)await caches.delete(cacheName);throw error}
 })()));
 // The waiting worker activates only after the previous version's clients close.
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
@@ -23,8 +39,16 @@ self.addEventListener("fetch",event=>{
   const request=event.request,u=new URL(request.url);
   if(request.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(scope))return;
   const navigation=request.mode==="navigate"&&(u.origin+u.pathname===root||u.origin+u.pathname===shell);
-  const target=navigation?shell:CORE.includes(u.href)?u.href:null;
+  const target=navigation?shell:CORE.has(u.href)?u.href:null;
   if(!target)return;
   // All controlled shell requests belong to one installed version, including navigations.
-  event.respondWith(caches.open(cacheName).then(cache=>cache.match(target)).then(response=>response||Response.error()));
+  event.respondWith((async()=>{
+    const cache=await caches.open(cacheName),cached=await cache.match(target);
+    if(cached)return cached;
+    try{
+      const response=await fetch(requestFor(target));
+      if(!response.ok)return Response.error();
+      await cache.put(target,response.clone());return response;
+    }catch{return Response.error()}
+  })());
 });
