@@ -56,8 +56,8 @@
   if(!store||typeof store!=="object")store={};
   const safeInt=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1e9):0;
   const touch=matchMedia("(pointer: coarse)"),noHover=matchMedia("(hover: none)"),fine=matchMedia("(pointer: fine)");
-  const mobileDevice=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||(touch.matches&&!fine.matches)||(navigator.maxTouchPoints>0&&noHover.matches&&!fine.matches);
-  const migrateControls=()=>["auto","keyboard","swipe","buttons"].includes(store.controlMode)?store.controlMode:store.controls==="swipe"?"swipe":store.controls==="buttons"?(mobileDevice()?"buttons":"keyboard"):"auto";
+  const mobileDevice=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||(touch.matches&&!fine.matches)||(navigator.maxTouchPoints>0&&noHover.matches&&!fine.matches);
+  const migrateControls=()=>["auto","keyboard","swipe","buttons"].includes(store.controlMode)?store.controlMode:store.controls==="swipe"?"swipe":store.controls==="buttons"?(mobileDevice?"buttons":"keyboard"):"auto";
   let data={coins:safeInt(store.coins),owned:E.paints.filter(p=>!p.price||Array.isArray(store.owned)&&store.owned.includes(p.id)).map(p=>p.id),pack:Math.min(99,safeInt(store.pack)),records:store.records&&typeof store.records==="object"?store.records:{},car:E.cars.some(c=>c.id===store.car)?store.car:"sedan",paint:"stock",lanes:E.laneCount(store.lanes,E.C.maxLanes),theme:["auto","night","day","coast","snow"].includes(store.theme)?store.theme:"auto",mode:store.mode==="sprint"?"sprint":"endless",difficulty:["easy","normal","hard"].includes(store.difficulty)?store.difficulty:"normal",controlMode:migrateControls(),sound:store.sound!==false,reduce:store.reduce===true||(!("reduce"in store)&&matchMedia("(prefers-reduced-motion: reduce)").matches)};
   if(data.owned.includes(store.paint))data.paint=store.paint;
   const translations={
@@ -549,11 +549,10 @@
   document.addEventListener("pointerdown",e=>{if(!e.target.closest(".select-wrap"))closeMenus()});
   function syncFlow(){for(const b of $("difficulty").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.flow===data.difficulty))}
   for(const b of $("difficulty").querySelectorAll("button"))b.onclick=()=>{data.difficulty=b.dataset.flow;syncFlow();persist();refreshWallet()};
-  const effectiveControls=()=>data.controlMode==="auto"?(mobileDevice()?"swipe":"keyboard"):data.controlMode;
+  const effectiveControls=()=>data.controlMode==="auto"?(mobileDevice?"swipe":"keyboard"):data.controlMode;
   function guide(){const mode=effectiveControls(),keyboard=mode==="keyboard";$("guideTouch").hidden=keyboard;$("guideDesktop").hidden=!keyboard;$("guideMove").textContent=t(mode==="swipe"?"Свайп / тап":"Стрелки");$("guideDrift").textContent=t(mode==="swipe"?"Drift + свайп":"Drift + стрелка")}
   function syncControls(){const mode=effectiveControls(),swipe=mode==="swipe",keyboard=mode==="keyboard";$("left").hidden=swipe;$("right").hidden=swipe;$("controls").classList.toggle("swipe-only",swipe);stage.classList.toggle("keyboard-controls",keyboard);stage.dataset.controls=mode;for(const b of document.querySelectorAll("[data-control-mode]"))setAttribute(b,"aria-pressed",b.dataset.controlMode===data.controlMode);setText($("pauseControlStatus"),t(({keyboard:"Клавиши",swipe:"Свайпы",buttons:"Кнопки"})[mode]));guide()}
   for(const button of document.querySelectorAll("[data-control-mode]"))button.addEventListener("click",()=>{data.controlMode=button.dataset.controlMode;persist();syncControls()});
-  for(const query of [touch,noHover,fine])query.addEventListener?.("change",syncControls);
   function preview(){
     const p=$("preview"),bounds=p.getBoundingClientRect();if(menu.hidden)return;const d=Math.min(window.devicePixelRatio||1,2),cw=Math.max(1,bounds.width||420),ch=Math.max(1,bounds.height||172);
     p.width=Math.round(cw*d);p.height=Math.round(ch*d);const pc=p.getContext("2d"),saved=ctx;ctx=pc;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,cw,ch);
