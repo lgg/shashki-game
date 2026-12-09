@@ -18,3 +18,7 @@ The visual source is the asphalt, lane markings and compact motorsport dashboard
 Check mobile 320/390px and desktop, both locales, swipe/buttons, safe-area placement, damage, charge depletion, pause focus order and resume, results, offline font loading, and long score strings.
 
 References consulted: [frontend-design](https://github.com/anthropics/skills/tree/main/skills/frontend-design), [game-ui-design](https://github.com/jeremylongworth-source/AgentSkills/tree/main/skills/game-ui-design), [game-ui-ux](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/main/skills/disciplines/game-ui-ux). Font: [Oswald](https://github.com/google/fonts/tree/main/ofl/oswald), SIL OFL 1.1, see assets/OFL-Oswald.txt.
+
+### Results composition (0.5.3)
+
+Treat the results as a race timing sheet: title, clearly labeled score, secondary coin reward, six aligned metric rows, then actions. Use the existing asphalt/white/lime/gold palette without adding cards or glow. Keep the score caption larger than the payout text (23/17 px, compact 20/17), labels at 18 px and values at 23 px, with equal-sized vector icons and 26–36 px section spacing on taller screens; compact screens retain separation and allow vertical scroll. Check both locales and the 320 px viewport.
