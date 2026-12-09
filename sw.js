@@ -1,4 +1,4 @@
-const CACHE="shashki-0.6.3";
+const CACHE="shashki-0.6.4";
 const VERSION=CACHE.slice("shashki-".length);
 const scope=self.registration.scope;
 const cacheName=CACHE+"@"+scope;
@@ -6,20 +6,14 @@ const url=path=>new URL(path,scope).href;
 const shell=url("./index.html");
 const root=url("./");
 const INTEGRITY={
-  "index.html": "sha256-zL+xM4e/BgDqEEUMCCNdmdmUWyvxUske46axPvesAT4=",
-  "base.css": "sha256-ROD6AFk6y1WzatpgRynth+XzHe6JbjGe/ZnLAo4b43k=",
-  "race-ui.css": "sha256-7DMJxSbWFksZZ2ocMgZURyp96p6yrJapGRrc05A6C6Q=",
-  "garage-ui.css": "sha256-rz4ngbIH4ZgLubVke9SLNgCkeAS7tptc2s9d0ZVhAao=",
-  "engine.js": "sha256-sMINUGxJXos3qtw3HyU20UyzcppkOnecZ4IGNHQ9gxE=",
-  "progress.js": "sha256-p3pGql7PIVn/MJdH3wDKRN0N3kABSA5NqL3G8XDZM2w=",
-  "app.js": "sha256-pvJ7ga1PR2BZKFLPLUQtuJ39oNRXCqKsNU3D47u8DiI=",
+  "index.html": "sha256-pFSWPIZQXDKTizE/sGjCVDtzFTkxrGR7iiJYmi2Rs6k=",
   "assets/oswald.ttf": "sha256-WzjCRuJVoS9XEtZA1WvM7QRyRm/GiYPS0EEOwEV8KBc=",
   "manifest.webmanifest": "sha256-ZDwqc2aiK3BI+Mt2OwEe3XNcfPRF78fx/uR7ejahs2E=",
   "icon-180.png": "sha256-19V5jCKHXa5I3nWtwxKFnsjOMuGz9zxZWyPvQZ8BBc4=",
   "icon-192.png": "sha256-TRJzD0cJj9Q8LGIwfQkEvmbYCMVXLshhIN+WSePUQik=",
   "icon-512.png": "sha256-UKRgV1dbawZlMme7ktsI25icyDeB0d0vgBrVdw/xiac="
 };
-const CORE=new Map(Object.entries(INTEGRITY).map(([path,integrity])=>[url("./"+path+(/\.(css|js)$/.test(path)?"?v="+VERSION:"")),integrity]));
+const CORE=new Map(Object.entries(INTEGRITY).map(([path,integrity])=>[url("./"+path),integrity]));
 async function download(path){
   const response=await fetch(new Request(path,{cache:"reload",mode:"same-origin",credentials:"same-origin"}));
   if(!response.ok||response.status===206)throw new Error("Asset download failed: "+path+" ("+response.status+")");

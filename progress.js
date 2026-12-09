@@ -10,7 +10,7 @@ const ShashkiProgress = (() => {
     }
     return result;
   }
-  function open(getStorage){
+  function open(getStorage,getLocks){
     let raw=null,readable=false,store={},problem=null;
     try{raw=getStorage().getItem(key);readable=true}
     catch(error){problem="unavailable";console.warn("SHASHKI: cannot read progress",error)}
@@ -18,16 +18,21 @@ const ShashkiProgress = (() => {
       try{store=JSON.parse(raw);if(!isRecord(store))throw new TypeError("Invalid progress root")}
       catch(error){store={};problem="corrupt";console.warn("SHASHKI: invalid saved progress",error)}
     }
-    function save(value){
-      // Never replace a save that was not read, or one changed by another tab.
+    async function save(value){
       if(!readable)return "unavailable";
       try{
-        const storage=getStorage();
-        if(storage.getItem(key)!==raw)return "conflict";
+        const locks=getLocks();
+        if(!locks||typeof locks.request!=="function")return "unavailable";
         const next=JSON.stringify(value);
-        storage.setItem(key,next);raw=next;return null;
+        // All participating tabs serialize the read/compare/write operation under the same origin lock.
+        return await locks.request(key,{mode:"exclusive"},()=>{
+          const storage=getStorage();
+          if(storage.getItem(key)!==raw)return "conflict";
+          storage.setItem(key,next);raw=next;return null;
+        });
       }catch(error){console.warn("SHASHKI: cannot save progress",error);return "unavailable"}
     }
+    if(!problem)try{if(typeof getLocks()?.request!=="function")problem="unavailable"}catch(error){problem="unavailable";console.warn("SHASHKI: cannot access save lock",error)}
     return {store,problem,save};
   }
   return {key,safeInt,records,open};

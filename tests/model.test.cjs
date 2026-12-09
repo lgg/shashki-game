@@ -12,13 +12,16 @@ test("scripts compile and runtime versions match",()=>{
   assert.ok(read("README.md").includes("version-v"+version+"-"));
   assert.ok(read("sw.js").includes('CACHE="shashki-'+version+'"'));
   assert.ok(read("CHANGELOG.md").includes("## "+version+" "));
+  assert.equal(html,require("../scripts/build-shell.cjs").build(),"generated shell must match its source modules");
   for(const name of ["base.css","race-ui.css","garage-ui.css","engine.js","progress.js","app.js"]){
-    assert.ok(html.includes("./"+name+"?v="+version),name);
-    assert.ok(read("sw.js").includes('"'+name+'"'),name);
+    const tag=name.endsWith(".css")?"style":"script";
+    assert.ok(html.includes("<"+tag+' data-source="'+name+'">\n'+read(name)+"</"+tag+">"),name);
     assert.ok(read(name).length>0);
   }
+  assert.doesNotMatch(html,/<script\b[^>]*\bsrc\s*=/i);
+  assert.doesNotMatch(html,/<link\b[^>]*\brel=["']stylesheet["']/i);
   assert.equal(JSON.parse(read("manifest.webmanifest")).start_url,"./");
-  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
+  const ids=[...read("src/index.template.html").matchAll(/\bid="([^"]+)"/g)].map(match=>match[1]);
   assert.equal(new Set(ids).size,ids.length);
 });
 test("deterministic generation, safe paths and gameplay regression suite",()=>{

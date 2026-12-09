@@ -2,7 +2,7 @@
   "use strict";
   const $=id=>document.getElementById(id),{C,clamp}=E;
   const canvas=$("road");let ctx=canvas.getContext("2d",{alpha:false});const stage=$("stage"),menu=$("menu"),pause=$("pause"),result=$("result");
-  const progress=Progress.open(()=>window.localStorage),store=progress.store,{safeInt}=Progress;
+  const progress=Progress.open(()=>window.localStorage,()=>navigator.locks),store=progress.store,{safeInt}=Progress;
   let saveProblem=progress.problem,updateReady=false;
   const touch=matchMedia("(pointer: coarse)"),noHover=matchMedia("(hover: none)"),fine=matchMedia("(pointer: fine)");
   const mobileDevice=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||(touch.matches&&!fine.matches)||(navigator.maxTouchPoints>0&&(noHover.matches||matchMedia("(max-width: 600px)").matches));
@@ -188,11 +188,19 @@
     closeMenus();refreshMenu();
   }
   $("languageToggle").onclick=()=>{lang=lang==="ru"?"en":"ru";data.language=lang;persist();applyLanguage()};
-  function persist(){
-    const previous=saveProblem;saveProblem=progress.save(data);
+  let pendingSaves=0,saveRevision=0;
+  function warnPendingSave(event){event.preventDefault();event.returnValue=""}
+  async function persist(successMessage){
+    const revision=++saveRevision;
+    if(pendingSaves++===0)window.addEventListener("beforeunload",warnPendingSave);
+    let problem;
+    try{problem=await progress.save(data)}
+    finally{if(--pendingSaves===0)window.removeEventListener("beforeunload",warnPendingSave)}
+    if(revision!==saveRevision)return;
+    const previous=saveProblem;saveProblem=problem;
     if(saveProblem&&state!=="playing")notify(saveMessages[saveProblem]);
     else if(previous&&noticeKey===saveMessages[previous])dismissNotice();
-    return !saveProblem;
+    if(!saveProblem&&successMessage&&state==="menu")notify(successMessage);
   }
   let m=null,state="menu",last=performance.now(),acc=0,renderScaleX=1,renderScaleY=1,fx=[],trails=[],flash=0,drag=null,audio=null;
   let quality=1,lastHud=0,frameCount=0,frameElapsed=0,drawCost=0,slowWindows=0,fastWindows=0,dirty=true,cameraX=0,cameraZoom=1,raf=null;
@@ -227,8 +235,8 @@
   $("mode").onchange=e=>{data.mode=e.target.value;persist();refreshWallet()};
   $("theme").onchange=e=>{data.theme=e.target.value;invalidate();persist()};
   $("sound").onchange=e=>{data.sound=e.target.checked;persist()};$("reduce").onchange=e=>{data.reduce=e.target.checked;persist()};
-  $("paint").onchange=e=>{const p=E.paints.find(p=>p.id===e.target.value);if(!p)return;let purchased=false;if(!data.owned.includes(p.id)){if(data.coins<p.price){notify("Не хватает монет");paintOptions();syncMenus();return}data.coins-=p.price;data.owned.push(p.id);purchased=true}data.paint=p.id;if(persist()&&purchased)notify("Цвет куплен!");paintOptions();refreshWallet();syncMenus();preview()};
-  $("buyPack").onclick=()=>{if(data.coins>=100&&data.pack<99){data.coins-=100;data.pack++;const saved=persist();refreshWallet();if(saved)notify("Дополнительный щит куплен")}};
+  $("paint").onchange=e=>{const p=E.paints.find(p=>p.id===e.target.value);if(!p)return;let purchased=false;if(!data.owned.includes(p.id)){if(data.coins<p.price){notify("Не хватает монет");paintOptions();syncMenus();return}data.coins-=p.price;data.owned.push(p.id);purchased=true}data.paint=p.id;persist(purchased?"Цвет куплен!":null);paintOptions();refreshWallet();syncMenus();preview()};
+  $("buyPack").onclick=()=>{if(data.coins>=100&&data.pack<99){data.coins-=100;data.pack++;persist("Дополнительный щит куплен");refreshWallet()}};
   const actions={left:()=>E.change(m,-1),right:()=>E.change(m,1),drift:()=>E.armDrift(m),nitro:()=>E.nitro(m),shield:()=>E.shield(m)};
   function act(a){if(state==="playing"&&m){actions[a]();hud()}}
   for(const a of Object.keys(actions))$(a).addEventListener("click",event=>{act(a);if(event.detail>0&&state==="playing")canvas.focus({preventScroll:true})});

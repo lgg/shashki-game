@@ -6,7 +6,8 @@ SHASHKI is a static, mobile-first browser game. No package manager, bundler, ext
 
 | Path | Purpose |
 | --- | --- |
-| [index.html](../index.html) | Game UI markup and versioned runtime entrypoints. |
+| [src/index.template.html](../src/index.template.html) | Editable game UI markup. |
+| [index.html](../index.html) | Generated standalone runtime shell, committed for static hosting. |
 | [engine.js](../engine.js) | Deterministic gameplay model and model checks. |
 | [app.js](../app.js) | Browser adapter, input, rendering and localization. |
 | [progress.js](../progress.js) | Local progress validation and persistence. |
@@ -20,7 +21,7 @@ SHASHKI is a static, mobile-first browser game. No package manager, bundler, ext
 
 Race presentation lives in `race-ui.css` with a self-hosted Oswald font (SIL OFL); see [race UI design](race-ui.md) for visual rules and verification.
 
-The deterministic gameplay model (`createEngine`) is independent of the browser adapter (`browserApp`). Progress persistence is isolated in `progress.js`. The browser adapter owns RU/EN translations and locale detection; manual language choices are stored independently of gameplay record keys. When adding user-visible labels, update the translation dictionary and browser checks. The game uses local browser storage; records are not intended as trusted competitive scores.
+The deterministic gameplay model (`createEngine`) is independent of the browser adapter (`browserApp`). Progress persistence is isolated in `progress.js`. Current tabs acquire an exclusive Web Lock before comparing and writing localStorage. Browsers without Web Locks or accessible storage run in session-only mode with a warning; older game versions that do not participate in locking must be closed before using concurrent tabs. The browser adapter owns RU/EN translations and locale detection; manual language choices are stored independently of gameplay record keys. When adding user-visible labels, update the translation dictionary and browser checks. The game uses local browser storage; records are not intended as trusted competitive scores.
 
 ## Run locally
 
@@ -60,7 +61,7 @@ The embedded self-test verifies the model. The Node suite additionally covers sl
 
 Serve the repository root as static files over HTTPS. For GitHub Pages, the intended configuration is **Deploy from a branch → master → / (root)**. No custom build workflow is required.
 
-When changing cached runtime assets, update the cache identifier in `sw.js`, versioned asset URLs in `index.html`, README and changelog together. After editing runtime files, regenerate their integrity manifest with `node scripts/update-cache-integrity.cjs --write`. CI verifies the SHA-256 values against the checked-in assets. The worker validates downloads using those hashes, including recovery of a missing asset, so a partially switched deployment cannot produce a mixed cached shell. The installed worker serves one cached shell; a waiting update activates after all old controlled game tabs/windows close, then claims eligible clients; the first installation also claims the initial online page. Close and reopen the game to use the update. The versioned asset URLs also prevent the legacy worker from serving unversioned CSS for the first upgraded online page. Documentation-only edits do not require a game version or cache change.
+When changing runtime code, edit the source modules or `src/index.template.html`, not the generated HTML. Update the version in the template, `sw.js`, README and changelog together. Run `node scripts/build-shell.cjs --write` followed by `node scripts/update-cache-integrity.cjs --write`. CI verifies the generated HTML byte-for-byte against the source files. CI verifies the SHA-256 values against the checked-in assets. The worker validates downloads using those hashes, including recovery of a missing asset, so a partially switched deployment cannot produce a mixed cached shell. The installed worker serves one cached shell; a waiting update activates after all old controlled game tabs/windows close, then claims eligible clients; the first installation also claims the initial online page. Close and reopen the game to use the update. The generated shell embeds all gameplay scripts and styles so a legacy 0.6.2 network-first worker can cache a playable document even if the new worker fails to install. A device already stuck on an incomplete 0.6.3 offline document must reconnect once to recover. Documentation-only edits do not require a game version or cache change.
 
 ## Contributing
 
