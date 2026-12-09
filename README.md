@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.3.1-555555" alt="Version 0.3.1">
+    <img src="https://img.shields.io/badge/version-v0.4.0-555555" alt="Version 0.4.0">
     <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
     <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -35,10 +35,10 @@
 | | |
 | --- | --- |
 | **Two game modes** | Endless driving or a 60-second sprint. |
-| **Dynamic traffic** | Cars, trucks, buses and motorcycles with independent positions and speeds. Three difficulty levels and 3–6 lanes, with up to 12 in experimental mode. |
+| **Dynamic traffic** | Cars, trucks, buses and motorcycles with independent positions and speeds, lane preferences, safe distant lane changes and spacing checks. Three difficulty levels and 3–6 lanes, with up to 12 in experimental mode. |
 | **Arcade mechanics** | Overtakes, close-call bonuses, counter-steering drift animations, combos, health, nitro and shields. |
 | **Garage** | Choose from 11 stylized vehicles and six paint options. Spend earned in-game coins on paint and extra shields. |
-| **2.5D visuals** | Procedural vehicle models, road perspective, lighting, tire trails and changing scenery. |
+| **2.5D visuals** | Detailed procedural vehicle models, responsive perspective camera, lighting, tire trails and adaptive rendering quality. |
 | **Four environments** | Night, day, coast and winter, with automatic environment switching available. |
 | **Flexible controls** | Swipe or use on-screen buttons on mobile; keyboard controls on desktop. Sound and reduced-effects settings are available. |
 | **Local progress** | Personal records, garage selections, coins and preferences are saved in the browser. No account or backend required. |
@@ -55,7 +55,7 @@ Open the [game](https://lgg.github.io/shashki-game/), choose a car, mode, traffi
 | Shield | Shield button | E |
 | Pause | Pause button | Esc / P |
 
-Hard difficulty gives every vehicle three health points. Records are tracked separately for different run configurations.
+Hard difficulty gives every vehicle three health points. Records are tracked separately for different run configurations; 0.4.0 uses a new record category because traffic and scoring balance changed. Earlier records remain in local storage.
 
 > SHASHKI is a playable preview. The current game interface is in Russian. It is an arcade game set in a fictional environment, not a real-world driving simulator.
 

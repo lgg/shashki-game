@@ -28,6 +28,18 @@ Open [the game](http://127.0.0.1:4173/) in a modern browser. No build is require
 
 ## Verification
 
+Run the dependency-free model and version checks with Node.js 22:
+
+```sh
+node --test tests/model.test.cjs
+```
+
+The optional Chromium smoke test uses Playwright as a development-only dependency. Start the static server above, install Playwright separately, then run `node tests/browser.cjs` (set `PLAYWRIGHT_MODULE` to an absolute module path if installed outside the project). The pull-request CI runs both checks and collects browser screenshots; it does not deploy the game.
+
+Add `?perf=1` to show measured animation-frame FPS, JavaScript/Canvas draw time and the current adaptive resolution percentage. This is diagnostic information, not a guarantee of 60 FPS. Record device, browser, lane count, difficulty and theme when reporting performance. The graphics quality adapts only during active runs. The idle garage and paused/result screens render only when invalidated. Traffic may make reserved distant adjacent-lane merges; both lanes are checked for spacing, and merges finish before the encounter region checked by the route solver.
+
+
+
 Open [the built-in model self-test](http://127.0.0.1:4173/?test=1). The game displays a self-test result in the menu. A failure is reported there as well.
 
 For gameplay changes, also manually check:
@@ -38,7 +50,7 @@ For gameplay changes, also manually check:
 - Mobile portrait layout, sound and reduced effects.
 - PWA installation and offline launch after successful initial caching.
 
-The embedded self-test verifies the model, not actual device rendering or installation. Real-device acceptance and visual playtesting remain necessary.
+The embedded self-test verifies the model. Chromium smoke tests cover garage rendering, input, pause/result transitions, persistence and offline reload in an emulated mobile viewport. They are not real-device acceptance, a visual quality benchmark or a measured mobile FPS guarantee. Real-device playtesting remains necessary.
 
 ## Static hosting
 

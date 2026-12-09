@@ -2,6 +2,16 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.4.0 — Gameplay and rendering polish
+
+- Refined model-specific vehicle proportions, body panels, truck cabs, buses and garage framing.
+- Added smooth camera follow and nitro zoom; improved steering and counter-steering transitions.
+- Improved traffic spacing, heavy-vehicle lane preferences, subtle within-lane movement and reserved distant lane changes that settle before the collision zone.
+- Fixed nitro at maximum cruising speed and removed shield-induced instantaneous lateral jumps; protected cars fade when no safe yielding path exists.
+- Optimized distant meshes, scenery, lane markings, HUD updates, idle rendering (no continuous animation frames outside gameplay) and traffic reachability calculations. Adaptive quality targets smoother gameplay; actual FPS varies by device.
+- Added optional `?perf=1` FPS/render-cost diagnostics and new model/Chromium regression coverage.
+- Separated 0.4.0 records from earlier balance categories without deleting local progress.
+
 ## 0.3.1 — Garage and controls
 
 - Improved garage previews with an orthographic three-quarter view and adaptive vehicle scaling.
