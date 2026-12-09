@@ -8,23 +8,24 @@
 .stage{background:#131b23}.overlay{background:radial-gradient(ellipse at 50% 30%,#222c2d 0%,#11171b 42%,#0b1014 85%)}.brand{font-weight:1000;letter-spacing:-.08em;text-shadow:0 2px 0 #000,0 0 25px #c6fa611a}.brand:before,.brand:after{content:"//";color:var(--lime);font-size:.43em;letter-spacing:-.08em;vertical-align:middle;margin:0 9px}.garage{height:142px;background:radial-gradient(ellipse at 50% 62%,#435550 0,#25302f 32%,#11191e 74%);border:1px solid #53635966;box-shadow:inset 0 -18px 30px #0006}.garage canvas{height:100%;width:100%;object-fit:contain}.garage-label{color:#eaf1ed;font-style:italic;letter-spacing:.04em;font-size:12px;bottom:10px}.car-index{position:absolute;right:12px;bottom:10px;font-size:10px;color:#aab8b1}.car-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:44px;background:#11191dc9;border:1px solid #93ad9460;border-radius:8px;color:var(--lime);font-size:26px;font-weight:900}.car-nav.prev{left:10px}.car-nav.next{right:10px}.car-nav:active{background:#c6fa612b}.wallet>div{background:linear-gradient(140deg,#252f2c,#171f23);border-color:#9bb39b26}.primary{background:linear-gradient(110deg,#b3e84a,#d6ff80);font-style:italic;clip-path:polygon(3% 0,100% 0,97% 100%,0 100%);border-radius:8px;box-shadow:none}.controls{gap:7px;grid-template-columns:48px 1fr 1.15fr 1fr 48px;align-items:end}.controls button{position:relative;background:linear-gradient(160deg,#2c3941ed,#11191fe8);border:1px solid #8a9fba55;box-shadow:inset 0 1px 0 #ffffff17,0 4px 12px #0008;border-radius:8px;min-height:62px;transform:skewX(-4deg);font-style:italic}.controls button>*{transform:skewX(4deg)}.controls button:active{filter:brightness(1.45)}.controls .direction{min-height:57px;background:linear-gradient(160deg,#253038,#131c22);border-color:#8b9c9d70}.controls .direction .ico{width:24px;height:24px}.controls .direction:after{content:"";font-size:10px;font-style:normal;color:#a8b7bc}.controls #drift{color:#dbe4c8;border-color:#b7d58c60}.controls #drift.armed{color:#ffe0a2;border-color:#ffbf55;background:linear-gradient(135deg,#594019,#251e17)}.controls #nitro:not(:disabled){background:linear-gradient(160deg,#254153,#14212f);color:#9bdaff}.controls #shield:not(:disabled){background:linear-gradient(160deg,#1d3853,#12212d);color:#89cbff}.hudtop{background:linear-gradient(110deg,#0d141aef,#1e292ee8);border-color:#85968d35}.score{font-style:italic;letter-spacing:-.065em}.combo{padding:1px 6px;border:1px solid #c6fa6150;border-radius:5px;background:#c6fa6110}.hudfooter{font-style:italic}.resultstats>div{background:linear-gradient(140deg,#242f2e,#161e24)}
 @media(pointer:fine){.controls #left:after{content:"A / ←"}.controls #right:after{content:"D / →"}.controls .direction{min-height:65px}.controls button{min-height:65px}.stage{max-width:520px}}@media(max-height:740px){.garage{height:110px}}@media(max-height:630px){.garage{height:85px}}@media(max-width:350px){.controls{grid-template-columns:36px 1fr 1.12fr 1fr 36px;gap:4px}.brand:before,.brand:after{margin:0 5px}}
 
-/* 0.4.0 — garage framing and input preferences. */
+/* 0.4.1 — garage framing and input preferences. */
 .garage{height:184px}.garage canvas{display:block;width:100%;height:100%;object-fit:fill}.garage-label{font-size:13px;font-weight:850;bottom:9px}.car-index{bottom:11px}.switches{justify-content:center;align-items:center}.control-field{margin:8px 0}.control-choice{grid-template-columns:repeat(2,minmax(0,1fr));max-width:100%}.controls.swipe-only{grid-template-columns:repeat(3,minmax(0,1fr));max-width:330px;margin-inline:auto;left:12px;right:12px}.controls #nitro:not(:disabled){background:linear-gradient(160deg,#374b1c,#1c2813);color:#c6fa61;border-color:#c6fa6199;box-shadow:inset 0 1px 0 #f1ffbe26,0 0 16px #a5ed261a}.controls #nitro.active{background:#c6fa61!important;color:#17220d!important;border-color:#d6ff80!important;box-shadow:0 0 18px #a5ed2655}.controls #nitro:disabled:not(.active){color:#98a77c}.controls #nitro.active .ico{color:#17220d}
 @media(max-height:740px){.garage{height:146px}.control-field{margin:6px 0}}@media(max-height:630px){.garage{height:118px}}@media(pointer:coarse){.switches{justify-content:center}.control-choice button{min-height:40px}}
+.wallet>div{justify-content:center;text-align:center;min-width:0}.wallet>div>span{min-width:0}.wallet small{letter-spacing:.07em}.language-row{display:flex;justify-content:flex-end;margin:0 0 5px}.language-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid #9bb39b26;border-radius:10px;background:#151c20}.language-switch button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.04em}.language-switch button[aria-pressed=true]{background:#c6fa6119;border-color:#c6fa6155;color:var(--lime)}.language-switch svg{width:21px;height:14px;border-radius:3px;box-shadow:0 0 0 1px #ffffff22;flex:none}.language-switch button:hover{color:var(--ink)}@media(max-height:740px){.language-row{margin-bottom:3px}}
 </style></head>
-<body><main class="stage" id="stage"><canvas id="road" aria-label="Игровая дорога. Свайпы или касание слева и справа для смены полосы."></canvas>
-<section class="hud" id="hud" hidden><div class="hudtop"><div><div class="overline">Очки</div><div class="scoreline"><div class="score" id="score">0</div><div class="combo" id="combo">×1</div></div></div><div class="hudright"><div class="hudrighttop"><div class="health" id="hp">♥♥♥</div><button class="pausebtn" id="pauseBtn" aria-label="Пауза"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg></button></div><div class="hudrow"><span id="timer">0:00</span><span id="distance">0 м</span></div></div></div><div class="hudfooter"><span id="location">НОЧНОЙ ГОРОД</span><span id="flowHud"></span></div></section>
-<div class="controls" id="controls" hidden><button class="direction" id="left" aria-label="Влево"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="drift" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c6 0 3-7 9-7h4m-3-7 5 5-5 5M3 14c3 0 4-2 4-4"/></svg><span id="driftText">DRIFT</span></button><button id="nitro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><span id="nitroText">NITRO</span></button><button id="shield"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span id="shieldText">ЩИТ</span></button><button class="direction" id="right" aria-label="Вправо"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
-<section class="overlay" id="menu"><div class="sheet"><h1 class="brand">SHASH<span class="accent">KI</span></h1><p class="sub">Держи ритм. Меняй полосы. Собирай комбо.</p><div class="wallet"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4H9"/></svg><span><small>Монеты</small><b id="wallet">0</b></span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8"/></svg><span><small>Рекорд</small><b id="best">0</b></span></div></div>
-<div class="garage"><canvas id="preview" width="520" height="200" aria-label="Автомобиль в гараже"></canvas><button class="car-nav prev" id="prevCar" aria-label="Предыдущий автомобиль">‹</button><button class="car-nav next" id="nextCar" aria-label="Следующий автомобиль">›</button><span class="garage-label" id="garageLabel"></span><span class="car-index" id="carIndex"></span></div>
-<div class="fields"><div class="field"><span>Режим</span><div class="select-wrap"><select id="mode" aria-label="Режим"><option value="endless">Бесконечный</option><option value="sprint">Спринт · 60 сек</option></select></div></div><div class="field"><span>Полосы</span><div class="select-wrap"><select id="lanes" aria-label="Полосы"></select></div></div><div class="field"><span>Автомобиль</span><div class="select-wrap"><select id="car" aria-label="Автомобиль"></select></div></div><div class="field"><span>Цвет</span><div class="select-wrap"><select id="paint" aria-label="Цвет"></select></div></div><div class="field wide"><span>Плотность потока</span><div class="seg" id="difficulty"><button data-flow="easy">Лёгкий</button><button data-flow="normal">Средний</button><button data-flow="hard">Сложный</button></div></div><div class="field wide"><span>Окружение</span><div class="select-wrap"><select id="theme" aria-label="Окружение"><option value="auto">Автосмена</option><option value="night">Ночь</option><option value="day">День</option><option value="coast">Побережье</option><option value="snow">Зима</option></select></div></div></div>
-<div class="packrow"><label class="packlabel"><input id="usePack" type="checkbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> Доп. щит <span id="packs">0</span></label><button id="buyPack">100 монет</button></div><div class="field control-field"><span>Управление</span><div class="seg control-choice" id="controlChoice"><button type="button" id="controlSwipe">Свайпы</button><button type="button" id="controlButtons">Кнопки</button></div></div><div class="switches"><label class="switch"><input id="sound" type="checkbox">Звук</label><label class="switch"><input id="reduce" type="checkbox">Мягкие эффекты</label><label class="switch"><input id="dev" type="checkbox">DEV · 12 полос</label></div><div id="notice" class="notice" role="status"></div>
-<button class="primary" id="start">ИГРАТЬ <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="install" id="install" hidden>Установить игру</button>
-<div class="guide" id="guideTouch"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4"/></svg><span id="guideMove">Свайп / тап</span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c6 0 3-7 9-7h4m-3-7 5 5-5 5M3 14c3 0 4-2 4-4"/></svg><span id="guideDrift">Drift + свайп</span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><span>Нитро</span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Щит</span></div></div>
-<div class="guide" id="guideDesktop"><div><span class="keycap">← → / A D</span><span>Полоса</span></div><div><span class="keycap">Shift + ← →</span><span>Дрифт</span></div><div><span class="keycap">Space</span><span>Нитро</span></div><div><span class="keycap">E / Esc</span><span>Щит / пауза</span></div></div><p class="version">0.4.0</p></div></section>
-<section class="overlay" id="pause" hidden><div class="sheet center"><h2 class="title">Пауза</h2><button class="primary" id="resume">ПРОДОЛЖИТЬ</button><button class="secondary" id="bank">Завершить и получить монеты</button><button class="secondary" id="quit">В гараж без награды</button></div></section>
-<section class="overlay" id="result" hidden><div class="sheet center"><h2 class="title" id="resultTitle">Результат</h2><div class="resultscore" id="finalScore">0</div><div class="overline">Очки</div><div class="resultcoin" id="finalCoins">+0 монет</div><div class="resultstats" id="stats"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 2-6h10l2 6m-15 0h16v7H4zm2 7v2m12-2v2M7 14h2m6 0h2"/></svg><b id="statPass">0</b><small>Обгоны</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><b id="statClose">0</b><small>Close calls</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c6 0 3-7 9-7h4m-3-7 5 5-5 5M3 14c3 0 4-2 4-4"/></svg><b id="statDrift">0</b><small>Дрифт</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><b id="statCombo">×1</b><small>Макс. комбо</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3-4 18M17 3l4 18m-9-18v4m0 3v4m0 3v4"/></svg><b id="statDistance">0 м</b><small>Дистанция</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><b id="statHits">0</b><small>Столкновения</small></div></div><button class="primary" id="retry">ЕЩЁ ЗАЕЗД <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="secondary" id="home">В гараж</button></div></section>
-<noscript><p>Для запуска игры включите JavaScript.</p></noscript></main>
+<body><main class="stage" id="stage"><canvas id="road" aria-label="Игровая дорога. Свайпы или касание слева и справа для смены полосы." data-i18n-aria="Игровая дорога. Свайпы или касание слева и справа для смены полосы."></canvas>
+<section class="hud" id="hud" hidden><div class="hudtop"><div><div class="overline" data-i18n="Очки">Очки</div><div class="scoreline"><div class="score" id="score">0</div><div class="combo" id="combo">×1</div></div></div><div class="hudright"><div class="hudrighttop"><div class="health" id="hp">♥♥♥</div><button class="pausebtn" id="pauseBtn" aria-label="Пауза" data-i18n-aria="Пауза"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg></button></div><div class="hudrow"><span id="timer">0:00</span><span id="distance">0 м</span></div></div></div><div class="hudfooter"><span id="location" data-i18n="НОЧНОЙ ГОРОД">НОЧНОЙ ГОРОД</span><span id="flowHud"></span></div></section>
+<div class="controls" id="controls" hidden><button class="direction" id="left" aria-label="Влево" data-i18n-aria="Влево"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><button id="drift" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c6 0 3-7 9-7h4m-3-7 5 5-5 5M3 14c3 0 4-2 4-4"/></svg><span id="driftText">DRIFT</span></button><button id="nitro"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><span id="nitroText">NITRO</span></button><button id="shield"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span id="shieldText" data-i18n="ЩИТ">ЩИТ</span></button><button class="direction" id="right" aria-label="Вправо" data-i18n-aria="Вправо"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button></div>
+<section class="overlay" id="menu"><div class="sheet"><div class="language-row"><div class="language-switch" role="group" aria-label="Язык" data-i18n-aria="Язык"><button type="button" id="langRu" data-lang="ru" aria-label="Русский" lang="ru" aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#fff" d="M0 0h24v16H0z"/><path fill="#1757bd" d="M0 5.33h24v5.34H0z"/><path fill="#d52b1e" d="M0 10.67h24V16H0z"/></svg>RU</button><button type="button" id="langEn" data-lang="en" aria-label="English" lang="en" aria-pressed="false"><svg viewBox="0 0 24 16" aria-hidden="true"><path fill="#17366d" d="M0 0h24v16H0z"/><path stroke="#fff" stroke-width="3.5" d="m0 0 24 16M24 0 0 16"/><path stroke="#c8102e" stroke-width="1.5" d="m0 0 24 16M24 0 0 16"/><path stroke="#fff" stroke-width="5.5" d="M12 0v16M0 8h24"/><path stroke="#c8102e" stroke-width="3" d="M12 0v16M0 8h24"/></svg>EN</button></div></div><h1 class="brand">SHASH<span class="accent">KI</span></h1><p class="sub" data-i18n="Держи ритм. Меняй полосы. Собирай комбо.">Держи ритм. Меняй полосы. Собирай комбо.</p><div class="wallet"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h5a2 2 0 0 1 0 4H9"/></svg><span><small data-i18n="Монеты">Монеты</small><b id="wallet">0</b></span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v5m-4 3h8"/></svg><span><small data-i18n="Рекорд">Рекорд</small><b id="best">0</b></span></div></div>
+<div class="garage"><canvas id="preview" width="520" height="200" aria-label="Автомобиль в гараже" data-i18n-aria="Автомобиль в гараже"></canvas><button class="car-nav prev" id="prevCar" aria-label="Предыдущий автомобиль" data-i18n-aria="Предыдущий автомобиль">‹</button><button class="car-nav next" id="nextCar" aria-label="Следующий автомобиль" data-i18n-aria="Следующий автомобиль">›</button><span class="garage-label" id="garageLabel"></span><span class="car-index" id="carIndex"></span></div>
+<div class="fields"><div class="field"><span data-i18n="Режим">Режим</span><div class="select-wrap"><select id="mode" aria-label="Режим" data-i18n-aria="Режим"><option value="endless" data-i18n="Бесконечный">Бесконечный</option><option value="sprint" data-i18n="Спринт · 60 сек">Спринт · 60 сек</option></select></div></div><div class="field"><span data-i18n="Полосы">Полосы</span><div class="select-wrap"><select id="lanes" aria-label="Полосы" data-i18n-aria="Полосы"></select></div></div><div class="field"><span data-i18n="Автомобиль">Автомобиль</span><div class="select-wrap"><select id="car" aria-label="Автомобиль" data-i18n-aria="Автомобиль"></select></div></div><div class="field"><span data-i18n="Цвет">Цвет</span><div class="select-wrap"><select id="paint" aria-label="Цвет" data-i18n-aria="Цвет"></select></div></div><div class="field wide"><span data-i18n="Плотность потока">Плотность потока</span><div class="seg" id="difficulty"><button data-flow="easy" data-i18n="Лёгкий">Лёгкий</button><button data-flow="normal" data-i18n="Средний">Средний</button><button data-flow="hard" data-i18n="Сложный">Сложный</button></div></div><div class="field wide"><span data-i18n="Окружение">Окружение</span><div class="select-wrap"><select id="theme" aria-label="Окружение" data-i18n-aria="Окружение"><option value="auto" data-i18n="Автосмена">Автосмена</option><option value="night" data-i18n="Ночь">Ночь</option><option value="day" data-i18n="День">День</option><option value="coast" data-i18n="Побережье">Побережье</option><option value="snow" data-i18n="Зима">Зима</option></select></div></div></div>
+<div class="packrow"><label class="packlabel"><input id="usePack" type="checkbox"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg> <span data-i18n="Доп. щит">Доп. щит</span> <span id="packs">0</span></label><button id="buyPack" data-i18n="100 монет">100 монет</button></div><div class="field control-field"><span data-i18n="Управление">Управление</span><div class="seg control-choice" id="controlChoice"><button type="button" id="controlSwipe" data-i18n="Свайпы">Свайпы</button><button type="button" id="controlButtons" data-i18n="Кнопки">Кнопки</button></div></div><div class="switches"><label class="switch"><input id="sound" type="checkbox"><span data-i18n="Звук">Звук</span></label><label class="switch"><input id="reduce" type="checkbox"><span data-i18n="Мягкие эффекты">Мягкие эффекты</span></label><label class="switch"><input id="dev" type="checkbox"><span data-i18n="DEV · 12 полос">DEV · 12 полос</span></label></div><div id="notice" class="notice" role="status"></div>
+<button class="primary" id="start"><span data-i18n="ИГРАТЬ">ИГРАТЬ</span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="install" id="install" hidden data-i18n="Установить игру">Установить игру</button>
+<div class="guide" id="guideTouch"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7 8l-4 4 4 4m10-8 4 4-4 4"/></svg><span id="guideMove" data-i18n="Свайп / тап">Свайп / тап</span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c6 0 3-7 9-7h4m-3-7 5 5-5 5M3 14c3 0 4-2 4-4"/></svg><span id="guideDrift" data-i18n="Drift + свайп">Drift + свайп</span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><span data-i18n="Нитро">Нитро</span></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span data-i18n="Щит">Щит</span></div></div>
+<div class="guide" id="guideDesktop"><div><span class="keycap">← → / A D</span><span data-i18n="Полоса">Полоса</span></div><div><span class="keycap">Shift + ← →</span><span data-i18n="Дрифт">Дрифт</span></div><div><span class="keycap">Space</span><span data-i18n="Нитро">Нитро</span></div><div><span class="keycap">E / Esc</span><span data-i18n="Щит / пауза">Щит / пауза</span></div></div><p class="version">0.4.1</p></div></section>
+<section class="overlay" id="pause" hidden><div class="sheet center"><h2 class="title" data-i18n="Пауза">Пауза</h2><button class="primary" id="resume" data-i18n="ПРОДОЛЖИТЬ">ПРОДОЛЖИТЬ</button><button class="secondary" id="bank" data-i18n="Завершить и получить монеты">Завершить и получить монеты</button><button class="secondary" id="quit" data-i18n="В гараж без награды">В гараж без награды</button></div></section>
+<section class="overlay" id="result" hidden><div class="sheet center"><h2 class="title" id="resultTitle" data-i18n="Результат">Результат</h2><div class="resultscore" id="finalScore">0</div><div class="overline" data-i18n="Очки">Очки</div><div class="resultcoin" id="finalCoins">+0 монет</div><div class="resultstats" id="stats"><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 11 2-6h10l2 6m-15 0h16v7H4zm2 7v2m12-2v2M7 14h2m6 0h2"/></svg><b id="statPass">0</b><small data-i18n="Обгоны">Обгоны</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg><b id="statClose">0</b><small data-i18n="Близкие обгоны">Близкие обгоны</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c6 0 3-7 9-7h4m-3-7 5 5-5 5M3 14c3 0 4-2 4-4"/></svg><b id="statDrift">0</b><small data-i18n="Дрифт">Дрифт</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><b id="statCombo">×1</b><small data-i18n="Макс. комбо">Макс. комбо</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3-4 18M17 3l4 18m-9-18v4m0 3v4m0 3v4"/></svg><b id="statDistance">0 м</b><small data-i18n="Дистанция">Дистанция</small></div><div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3 8 8 10 5-2 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/></svg><b id="statHits">0</b><small data-i18n="Столкновения">Столкновения</small></div></div><button class="primary" id="retry"><span data-i18n="ЕЩЁ ЗАЕЗД">ЕЩЁ ЗАЕЗД</span> <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><button class="secondary" id="home" data-i18n="В гараж">В гараж</button></div></section>
+<noscript><p>Для запуска игры включите JavaScript. / Enable JavaScript to play.</p></noscript></main>
 <script>(function browserApp(E){
   "use strict";
   const $=id=>document.getElementById(id),{C,clamp}=E;
@@ -34,6 +35,124 @@
   const safeInt=v=>Number.isSafeInteger(v)&&v>=0?Math.min(v,1e9):0;
   let data={coins:safeInt(store.coins),owned:E.paints.filter(p=>!p.price||Array.isArray(store.owned)&&store.owned.includes(p.id)).map(p=>p.id),pack:Math.min(99,safeInt(store.pack)),records:store.records&&typeof store.records==="object"?store.records:{},car:E.cars.some(c=>c.id===store.car)?store.car:"sedan",paint:"stock",lanes:E.laneCount(store.lanes,store.dev===true?12:6),theme:["auto","night","day","coast","snow"].includes(store.theme)?store.theme:"auto",mode:store.mode==="sprint"?"sprint":"endless",difficulty:["easy","normal","hard"].includes(store.difficulty)?store.difficulty:"normal",controls:["swipe","buttons"].includes(store.controls)?store.controls:((matchMedia("(pointer: coarse)").matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))?"swipe":"buttons"),dev:store.dev===true,sound:store.sound!==false,reduce:store.reduce===true||(!("reduce"in store)&&matchMedia("(prefers-reduced-motion: reduce)").matches)};
   if(data.owned.includes(store.paint))data.paint=store.paint;
+  const translations={
+  "SHASHKI — мобильная аркада, бесконечная виртуальная трасса.": "SHASHKI — mobile arcade driving on an endless virtual road.",
+  "Игровая дорога. Свайпы или касание слева и справа для смены полосы.": "Game road. Swipe or tap left and right to change lanes.",
+  "Очки": "Score",
+  "Пауза": "Pause",
+  "Влево": "Left",
+  "Вправо": "Right",
+  "ЩИТ": "SHIELD",
+  "Держи ритм. Меняй полосы. Собирай комбо.": "Find your rhythm. Switch lanes. Build your combo.",
+  "Монеты": "Coins",
+  "Рекорд": "Best score",
+  "Автомобиль в гараже": "Car in the garage",
+  "Предыдущий автомобиль": "Previous car",
+  "Следующий автомобиль": "Next car",
+  "Режим": "Mode",
+  "Бесконечный": "Endless",
+  "Спринт · 60 сек": "Sprint · 60 sec",
+  "Полосы": "Lanes",
+  "Автомобиль": "Car",
+  "Цвет": "Paint",
+  "Плотность потока": "Traffic density",
+  "Лёгкий": "Easy",
+  "Средний": "Normal",
+  "Сложный": "Hard",
+  "Окружение": "Environment",
+  "Автосмена": "Automatic",
+  "Ночь": "Night",
+  "День": "Day",
+  "Побережье": "Coast",
+  "Зима": "Winter",
+  "Доп. щит": "Extra shield",
+  "100 монет": "100 coins",
+  "Управление": "Controls",
+  "Свайпы": "Swipes",
+  "Кнопки": "Buttons",
+  "Звук": "Sound",
+  "Мягкие эффекты": "Reduced effects",
+  "DEV · 12 полос": "DEV · 12 lanes",
+  "ИГРАТЬ": "PLAY",
+  "Установить игру": "Install game",
+  "Свайп / тап": "Swipe / tap",
+  "Drift + свайп": "Drift + swipe",
+  "Нитро": "Nitro",
+  "Щит": "Shield",
+  "Полоса": "Lane",
+  "Дрифт": "Drift",
+  "Щит / пауза": "Shield / pause",
+  "ПРОДОЛЖИТЬ": "RESUME",
+  "Завершить и получить монеты": "End run and collect coins",
+  "В гараж без награды": "Garage without reward",
+  "Результат": "Result",
+  "Обгоны": "Overtakes",
+  "Макс. комбо": "Max combo",
+  "Дистанция": "Distance",
+  "Столкновения": "Collisions",
+  "ЕЩЁ ЗАЕЗД": "RACE AGAIN",
+  "В гараж": "Garage",
+  "НОЧНОЙ ГОРОД": "NIGHT CITY",
+  "ДНЕВНАЯ ТРАССА": "DAY HIGHWAY",
+  "ПОБЕРЕЖЬЕ": "COAST",
+  "ЗИМНЯЯ ДОРОГА": "WINTER ROAD",
+  "Финиш!": "Finish!",
+  "Заезд завершён": "Run over",
+  "Результат заезда": "Run result",
+  "Не хватает монет": "Not enough coins",
+  "Цвет куплен!": "Paint purchased!",
+  "Дополнительный щит куплен": "Extra shield purchased",
+  "ГОТОВ": "READY",
+  "ЛЁГКИЙ": "EASY",
+  "СРЕДНИЙ": "NORMAL",
+  "СЛОЖНЫЙ": "HARD",
+  "Стрелки": "Arrows",
+  "Drift + стрелка": "Drift + arrow",
+  "Safari: Поделиться → На экран «Домой»": "Safari: Share → Add to Home Screen",
+  "Заводской": "Factory",
+  "Чёрный": "Black",
+  "Белый": "White",
+  "Газель · 3302": "GAZelle · 3302",
+  "ЗЕЛЁНЫЙ КОРИДОР": "GREEN CORRIDOR",
+  "ЩИТ ИСЧЕРПАН": "SHIELD EXPIRED",
+  "+1 ЩИТ": "+1 SHIELD",
+  "Язык": "Language",
+  "Близкие обгоны": "Close calls",
+  "м": "m",
+  "с": "s",
+  "полосы": "lanes",
+  "полос": "lanes",
+  "монета": "coin",
+  "монеты": "coins",
+  "монет": "coins",
+  "ДРИФТ ГОТОВ": "DRIFT READY",
+  "ДРИФТ ВЫКЛ": "DRIFT OFF",
+  "БЛИЗКО ": "CLOSE ",
+  "ЧИСТО ": "CLEAN ",
+  "разрешение": "resolution"
+};
+  const detectedLanguage=()=>{for(const locale of navigator.languages?.length?navigator.languages:[navigator.language]){const code=String(locale||"").toLowerCase().split("-")[0];if(code==="ru"||code==="en")return code}return "en"};
+  data.language=["ru","en"].includes(store.language)?store.language:null;
+  let lang=data.language||detectedLanguage(),noticeKey=null;
+  const t=key=>lang==="en"&&Object.hasOwn(translations,key)?translations[key]:key;
+  const number=value=>value.toLocaleString(lang==="ru"?"ru-RU":"en-US");
+  const count=(value,one,few,many)=>number(value)+" "+t(lang==="en"?(value===1?one:many):value%100>=11&&value%100<=14?many:value%10===1?one:value%10>=2&&value%10<=4?few:many);
+  const coins=value=>count(value,"монета","монеты","монет");
+  const distance=value=>number(value)+" "+t("м");
+  const seconds=value=>value+" "+t("с");
+  const carName=car=>t(car.name);
+  function notify(key){noticeKey=key;$("notice").textContent=t(key)}
+  function applyLanguage(){
+    document.documentElement.lang=lang;
+    document.querySelector('meta[name="description"]').content=t("SHASHKI — мобильная аркада, бесконечная виртуальная трасса.");
+    for(const node of document.querySelectorAll("[data-i18n]"))node.textContent=t(node.dataset.i18n);
+    for(const node of document.querySelectorAll("[data-i18n-aria]"))node.setAttribute("aria-label",t(node.dataset.i18nAria));
+    for(const b of document.querySelectorAll("[data-lang]"))b.setAttribute("aria-pressed",String(b.dataset.lang===lang));
+    for(const item of menus){const label=item.select.getAttribute("aria-label");item.trigger.setAttribute("aria-label",label);item.popup.setAttribute("aria-label",label)}
+    if(noticeKey)notify(noticeKey);
+    closeMenus();refreshMenu();
+  }
+  for(const b of document.querySelectorAll("[data-lang]"))b.onclick=()=>{lang=b.dataset.lang;data.language=lang;persist();applyLanguage()};
   const persist=()=>{try{localStorage.setItem("shashki.mvp.v1",JSON.stringify(data))}catch{}};
   let m=null,state="menu",last=performance.now(),acc=0,renderScaleX=1,renderScaleY=1,fx=[],trails=[],flash=0,drag=null,audio=null;
   let quality=1,lastHud=0,frameCount=0,frameElapsed=0,drawCost=0,slowWindows=0,fastWindows=0,dirty=true,cameraX=0,cameraZoom=1,raf=null;
@@ -48,18 +167,18 @@
   };
   const names={night:"НОЧНОЙ ГОРОД",day:"ДНЕВНАЯ ТРАССА",coast:"ПОБЕРЕЖЬЕ",snow:"ЗИМНЯЯ ДОРОГА"};
   function option(s,v,label){const el=document.createElement("option");el.value=v;el.textContent=label;s.append(el)}
-  function laneOptions(){const s=$("lanes");s.replaceChildren();for(let i=3;i<=(data.dev?12:6);i++)option(s,i,i+" полос"+(i===3||i===4?"ы":""));data.lanes=E.laneCount(data.lanes,data.dev?12:6);s.value=data.lanes;invalidate()}
-  E.cars.forEach(c=>option($("car"),c.id,c.name));
-  function paintOptions(){const s=$("paint");s.replaceChildren();for(const p of E.paints)option(s,p.id,p.name+(data.owned.includes(p.id)?"":" · "+p.price+" монет"));s.value=data.paint}
-  function refreshMenu(){laneOptions();paintOptions();$("car").value=data.car;$("theme").value=data.theme;$("mode").value=data.mode;$("dev").checked=data.dev;$("sound").checked=data.sound;$("reduce").checked=data.reduce;refreshWallet();syncMenus();syncFlow();syncControls();preview()}
+  function laneOptions(){const s=$("lanes");s.replaceChildren();for(let i=3;i<=(data.dev?12:6);i++)option(s,i,number(i)+" "+t(i===3||i===4?"полосы":"полос"));data.lanes=E.laneCount(data.lanes,data.dev?12:6);s.value=data.lanes;invalidate()}
+  function carOptions(){const s=$("car");s.replaceChildren();for(const c of E.cars)option(s,c.id,carName(c));s.value=data.car}
+  function paintOptions(){const s=$("paint");s.replaceChildren();for(const p of E.paints)option(s,p.id,t(p.name)+(data.owned.includes(p.id)?"":" · "+coins(p.price)));s.value=data.paint}
+  function refreshMenu(){laneOptions();carOptions();paintOptions();$("car").value=data.car;$("theme").value=data.theme;$("mode").value=data.mode;$("dev").checked=data.dev;$("sound").checked=data.sound;$("reduce").checked=data.reduce;refreshWallet();syncMenus();syncFlow();syncControls();preview()}
   function key(){return ["v4",data.mode,data.lanes,data.car,data.difficulty].join(":")}
-  function refreshWallet(){$("wallet").textContent=data.coins.toLocaleString("ru-RU");$("packs").textContent=data.pack;$("best").textContent=safeInt(data.records[key()]).toLocaleString("ru-RU");$("buyPack").disabled=data.coins<100||data.pack>=99;$("usePack").disabled=data.pack===0;if(!data.pack)$("usePack").checked=false}
+  function refreshWallet(){$("wallet").textContent=number(data.coins);$("packs").textContent=data.pack;$("best").textContent=number(safeInt(data.records[key()]));$("buyPack").disabled=data.coins<100||data.pack>=99;$("usePack").disabled=data.pack===0;if(!data.pack)$("usePack").checked=false}
   function sound(type){if(!data.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
     o.type=type==="hit"?"sawtooth":"sine";o.frequency.setValueAtTime(({hit:100,drift:260,nitro:150,shield:640,close:460,finish:760})[type]||300,now);o.frequency.exponentialRampToValueAtTime(type==="hit"?45:type==="nitro"?430:520,now+.11);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.15);o.connect(g);g.connect(audio.destination);o.start();o.stop(now+.16)}catch{}}
   function vibrate(ms){if(!data.reduce&&navigator.vibrate)navigator.vibrate(ms)}
   function setState(next){state=next;menu.hidden=next!=="menu";pause.hidden=next!=="paused";result.hidden=next!=="result";$("hud").hidden=next==="menu"||next==="result";$("controls").hidden=next!=="playing";$("pauseBtn").disabled=next!=="playing";acc=0;drag=null;last=performance.now();lastHud=0;frameCount=frameElapsed=drawCost=slowWindows=fastWindows=0;invalidate()}
   function newRun(){closeMenus();let extra=$("usePack").checked&&data.pack>0;if(extra){data.pack--;persist()}const seed=(Date.now()^Math.floor(Math.random()*0xffffffff))>>>0;m=E.createRun({lanes:data.lanes,car:data.car,mode:data.mode,difficulty:data.difficulty,seed,extraShield:extra});fx=[];trails=[];flash=0;cameraX=0;cameraZoom=1;setState("playing");sound("nitro");hud()}
-  function finish(){if(!m||state==="result")return;const gained=E.settle(m);data.coins=Math.min(1e9,data.coins+gained);data.records[key()]=Math.max(safeInt(data.records[key()]),m.score);persist();$("resultTitle").textContent=m.won?"Финиш!":m.hp<=0?"Заезд завершён":"Результат заезда";$("finalScore").textContent=m.score.toLocaleString("ru-RU");$("finalCoins").textContent="+"+gained+" монет";$("statPass").textContent=m.passes;$("statClose").textContent=m.close;$("statDrift").textContent=m.drifts;$("statCombo").textContent="×"+m.maxCombo;$("statDistance").textContent=Math.floor(m.distance/10)+" м";$("statHits").textContent=m.hits;setState("result");hud()}
+  function finish(){if(!m||state==="result")return;const gained=E.settle(m);data.coins=Math.min(1e9,data.coins+gained);data.records[key()]=Math.max(safeInt(data.records[key()]),m.score);persist();$("resultTitle").textContent=t(m.won?"Финиш!":m.hp<=0?"Заезд завершён":"Результат заезда");$("finalScore").textContent=number(m.score);$("finalCoins").textContent="+"+coins(gained);$("statPass").textContent=m.passes;$("statClose").textContent=m.close;$("statDrift").textContent=m.drifts;$("statCombo").textContent="×"+m.maxCombo;$("statDistance").textContent=distance(Math.floor(m.distance/10));$("statHits").textContent=m.hits;setState("result");hud()}
   function home(){closeMenus();m=null;fx=[];trails=[];cameraX=0;cameraZoom=1;setState("menu");refreshMenu()}
   function togglePause(){if(state==="playing")setState("paused");else if(state==="paused")setState("playing")}
   $("start").onclick=newRun;$("retry").onclick=newRun;$("home").onclick=home;$("pauseBtn").onclick=togglePause;$("resume").onclick=togglePause;$("bank").onclick=finish;$("quit").onclick=home;
@@ -69,8 +188,8 @@
   $("theme").onchange=e=>{data.theme=e.target.value;invalidate();persist()};
   $("dev").onchange=e=>{data.dev=e.target.checked;laneOptions();persist();refreshWallet();syncMenus()};
   $("sound").onchange=e=>{data.sound=e.target.checked;persist()};$("reduce").onchange=e=>{data.reduce=e.target.checked;persist()};
-  $("paint").onchange=e=>{const p=E.paints.find(p=>p.id===e.target.value);if(!p)return;if(!data.owned.includes(p.id)){if(data.coins<p.price){$("notice").textContent="Не хватает монет";paintOptions();syncMenus();return}data.coins-=p.price;data.owned.push(p.id);$("notice").textContent="Цвет куплен!"}data.paint=p.id;persist();paintOptions();refreshWallet();syncMenus();preview()};
-  $("buyPack").onclick=()=>{if(data.coins>=100&&data.pack<99){data.coins-=100;data.pack++;persist();refreshWallet();$("notice").textContent="Дополнительный щит куплен"}};
+  $("paint").onchange=e=>{const p=E.paints.find(p=>p.id===e.target.value);if(!p)return;if(!data.owned.includes(p.id)){if(data.coins<p.price){notify("Не хватает монет");paintOptions();syncMenus();return}data.coins-=p.price;data.owned.push(p.id);notify("Цвет куплен!")}data.paint=p.id;persist();paintOptions();refreshWallet();syncMenus();preview()};
+  $("buyPack").onclick=()=>{if(data.coins>=100&&data.pack<99){data.coins-=100;data.pack++;persist();refreshWallet();notify("Дополнительный щит куплен")}};
   const actions={left:()=>E.change(m,-1),right:()=>E.change(m,1),drift:()=>E.armDrift(m),nitro:()=>E.nitro(m),shield:()=>E.shield(m)};
   function act(a){if(state==="playing"&&m){actions[a]();hud()}}
   for(const a of Object.keys(actions))$(a).addEventListener("click",()=>act(a));
@@ -336,16 +455,16 @@
     }
     for(const f of fx){ctx.globalAlpha=clamp(f.ttl/.35,0,1);ctx.font="900 italic 14px system-ui";ctx.textAlign="center";ctx.lineWidth=4;ctx.strokeStyle="#10161d";ctx.strokeText(f.text,clamp(f.x,65,355),f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,clamp(f.x,65,355),f.y);ctx.globalAlpha=1}
     if(flash>0&&!data.reduce){ctx.strokeStyle="rgba(255,73,91,"+Math.min(.5,flash)+")";ctx.lineWidth=6;ctx.strokeRect(4,4,C.W-8,C.H-8)}
-    if($("location").textContent!==names[theme])$("location").textContent=names[theme];
+    if($("location").textContent!==t(names[theme]))$("location").textContent=t(names[theme]);
   }
-  function hud(){if(!m)return;$("score").textContent=m.score.toLocaleString("ru-RU");$("combo").textContent="×"+m.combo;$("hp").textContent="♥".repeat(Math.max(0,m.hp))+"♡".repeat(m.maxHp-Math.max(0,m.hp));$("distance").textContent=Math.floor(m.distance/10)+" м";$("timer").textContent=m.mode==="sprint"?Math.max(0,Math.ceil(60-m.time))+" c":Math.floor(m.time/60)+":"+String(Math.floor(m.time)%60).padStart(2,"0");$("nitroText").textContent=m.nitro>0?m.nitro.toFixed(1)+" c":"NITRO "+Math.floor(m.nitroCharge)+"%";$("nitro").disabled=m.nitro>0||m.nitroCharge<100;$("shieldText").textContent=m.shield>0?m.shield.toFixed(1)+" c":"ЩИТ "+m.shieldCharges;$("shield").disabled=m.shield>0||!m.shieldCharges;$("drift").classList.toggle("armed",m.driftArm>0);$("drift").setAttribute("aria-pressed",String(m.driftArm>0));$("driftText").textContent=m.driftArm>0?"ГОТОВ":"DRIFT";$("nitro").classList.toggle("active",m.nitro>0);$("shield").classList.toggle("active",m.shield>0);$("flowHud").textContent=({easy:"ЛЁГКИЙ",normal:"СРЕДНИЙ",hard:"СЛОЖНЫЙ"})[m.difficulty]}
-  function processEvents(){for(const e of m.events){if(e.type==="pass")continue;const colors={hit:"#ff7785",close:"#d2f6b3",drift:"#f8d17d",nitro:"#78c9ff",shield:"#7ce6e5",clean:"#d2f6b3"};fx.push({text:({close:"CLOSE ",drift:"",clean:"CLEAN "}[e.type]||"")+e.text,x:25+(m.x+.5)*370/m.lanes,y:C.playerY-45-fx.length*8,ttl:1,color:colors[e.type]||"#ffffff"});if(["hit","close","drift","nitro","shield","finish"].includes(e.type))sound(e.type);if(e.type==="hit"){flash=.7;vibrate(50)}else if(e.type==="drift")vibrate(12)}m.events.length=0;fx=fx.slice(-10)}
+  function hud(){if(!m)return;$("score").textContent=number(m.score);$("combo").textContent="×"+m.combo;$("hp").textContent="♥".repeat(Math.max(0,m.hp))+"♡".repeat(m.maxHp-Math.max(0,m.hp));$("distance").textContent=distance(Math.floor(m.distance/10));$("timer").textContent=m.mode==="sprint"?seconds(Math.max(0,Math.ceil(60-m.time))):Math.floor(m.time/60)+":"+String(Math.floor(m.time)%60).padStart(2,"0");$("nitroText").textContent=m.nitro>0?seconds(m.nitro.toFixed(1)):"NITRO "+Math.floor(m.nitroCharge)+"%";$("nitro").disabled=m.nitro>0||m.nitroCharge<100;$("shieldText").textContent=m.shield>0?seconds(m.shield.toFixed(1)):t("ЩИТ")+" "+m.shieldCharges;$("shield").disabled=m.shield>0||!m.shieldCharges;$("drift").classList.toggle("armed",m.driftArm>0);$("drift").setAttribute("aria-pressed",String(m.driftArm>0));$("driftText").textContent=m.driftArm>0?t("ГОТОВ"):"DRIFT";$("nitro").classList.toggle("active",m.nitro>0);$("shield").classList.toggle("active",m.shield>0);$("flowHud").textContent=t(({easy:"ЛЁГКИЙ",normal:"СРЕДНИЙ",hard:"СЛОЖНЫЙ"})[m.difficulty])}
+  function processEvents(){for(const e of m.events){if(e.type==="pass")continue;const colors={hit:"#ff7785",close:"#d2f6b3",drift:"#f8d17d",nitro:"#78c9ff",shield:"#7ce6e5",clean:"#d2f6b3"};fx.push({text:t(({close:"БЛИЗКО ",drift:"",clean:"ЧИСТО "}[e.type]||""))+t(e.text),x:25+(m.x+.5)*370/m.lanes,y:C.playerY-45-fx.length*8,ttl:1,color:colors[e.type]||"#ffffff"});if(["hit","close","drift","nitro","shield","finish"].includes(e.type))sound(e.type);if(e.type==="hit"){flash=.7;vibrate(50)}else if(e.type==="drift")vibrate(12)}m.events.length=0;fx=fx.slice(-10)}
   function loop(now){
     raf=null;const raw=Math.max(0,(now-last)/1000),dt=Math.min(.10,raw);last=now;
     if(state==="playing"&&m){
       if(raw>0&&raw<.25){frameCount++;frameElapsed+=raw}
       if(frameElapsed>=2){
-        const fps=frameCount/frameElapsed,cost=drawCost/Math.max(1,frameCount);if(perfMode)perfLabel.textContent=Math.round(fps)+" FPS · "+cost.toFixed(1)+" ms · "+Math.round(quality*100)+"% resolution";
+        const fps=frameCount/frameElapsed,cost=drawCost/Math.max(1,frameCount);if(perfMode)perfLabel.textContent=Math.round(fps)+" FPS · "+cost.toFixed(1)+" ms · "+Math.round(quality*100)+"% "+t("разрешение");
         slowWindows=fps<52&&cost>8?slowWindows+1:0;fastWindows=fps>=58&&cost<9?fastWindows+1:0;
         const next=slowWindows>=2?Math.max(.60,quality-.15):fastWindows>=4?Math.min(1,quality+.10):quality;
         if(next!==quality){quality=next;slowWindows=fastWindows=0;resize()}
@@ -377,7 +496,7 @@
   function syncFlow(){for(const b of $("difficulty").querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.flow===data.difficulty))}
   for(const b of $("difficulty").querySelectorAll("button"))b.onclick=()=>{data.difficulty=b.dataset.flow;syncFlow();persist();refreshWallet()};
   const touch=matchMedia("(pointer: coarse)"),mobile=()=>touch.matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-  function guide(){$("guideTouch").hidden=!mobile();$("guideDesktop").hidden=mobile();$("guideMove").textContent=data.controls==="swipe"?"Свайп / тап":"Стрелки";$("guideDrift").textContent=data.controls==="swipe"?"Drift + свайп":"Drift + стрелка"}
+  function guide(){$("guideTouch").hidden=!mobile();$("guideDesktop").hidden=mobile();$("guideMove").textContent=t(data.controls==="swipe"?"Свайп / тап":"Стрелки");$("guideDrift").textContent=t(data.controls==="swipe"?"Drift + свайп":"Drift + стрелка")}
   function syncControls(){const swipe=data.controls==="swipe";$("left").hidden=swipe;$("right").hidden=swipe;$("controls").classList.toggle("swipe-only",swipe);$("controlSwipe").setAttribute("aria-pressed",String(swipe));$("controlButtons").setAttribute("aria-pressed",String(!swipe));guide()}
   $("controlSwipe").onclick=()=>{data.controls="swipe";persist();syncControls()};$("controlButtons").onclick=()=>{data.controls="buttons";persist();syncControls()};touch.addEventListener?.("change",guide);
   function preview(){
@@ -395,13 +514,13 @@
     for(const z of [-1,1]){const a=studio(-width*.94,z*car.length*.57),b=studio(width*.94,z*car.length*.57);line(a.x,a.y,b.x,b.y,"#b2f36b48",1.3)}
     ctx.fillStyle="#0008";ctx.beginPath();ctx.ellipse(cw/2,centerY+7,car.length*s*.48,Math.max(4,car.length*s*.105),0,0,Math.PI*2);ctx.fill();
     meshCar(0,0,width,car.length,paint?.color||car.color,car.id,0,{project:studio,depth,nearSide:1});
-    ctx=saved;$("garageLabel").textContent=car.name;$("carIndex").textContent=(idx+1)+" / "+E.cars.length;
+    ctx=saved;$("garageLabel").textContent=carName(car);$("carIndex").textContent=(idx+1)+" / "+E.cars.length;
   }
   function stepCar(dir){const i=E.cars.findIndex(c=>c.id===data.car);data.car=E.cars[(i+dir+E.cars.length)%E.cars.length].id;$("car").value=data.car;persist();syncMenus();refreshWallet();preview()}
   $("prevCar").onclick=()=>stepCar(-1);$("nextCar").onclick=()=>stepCar(1);window.addEventListener("resize",()=>{if(state==="menu")preview()});if(window.ResizeObserver)new ResizeObserver(()=>{if(state==="menu")preview()}).observe($("preview"));
-  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;let installPrompt=null;if(ios&&!standalone&&location.protocol!=="file:")$("install").hidden=false;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").hidden=false});$("install").onclick=async()=>{if(!installPrompt){if(ios)$("notice").textContent="Safari: Поделиться → На экран «Домой»";return}await installPrompt.prompt();installPrompt=null;$("install").hidden=true};window.addEventListener("appinstalled",()=>{$("install").hidden=true;installPrompt=null});
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/i.test(navigator.userAgent)&&navigator.maxTouchPoints>1);const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;let installPrompt=null;if(ios&&!standalone&&location.protocol!=="file:")$("install").hidden=false;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("install").hidden=false});$("install").onclick=async()=>{if(!installPrompt){if(ios)notify("Safari: Поделиться → На экран «Домой»");return}await installPrompt.prompt();installPrompt=null;$("install").hidden=true};window.addEventListener("appinstalled",()=>{$("install").hidden=true;installPrompt=null});
   if("serviceWorker" in navigator&&location.protocol!=="file:")window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA",e)));
-  refreshMenu();setState("menu");
+  applyLanguage();setState("menu");
   if(new URLSearchParams(location.search).has("test")){try{$("notice").textContent="Self-test: "+JSON.stringify(E.tests())}catch(e){$("notice").textContent="Self-test failed: "+e.message}}
 })((function createEngine() {
   const C={W:420,H:720,playerY:525,playerLength:56,minLanes:3,maxLanes:12,defaultMax:6,minGap:335,maxSpeed:455};
@@ -504,7 +623,7 @@
     while(m.nextAt<=LOOK)makeChunk(m);return m;
   }
   function emit(m,type,text){if(m.events.length<50)m.events.push({type,text})}
-  function armDrift(m){if(m.ended)return false;m.driftArm=m.driftArm>0?0:1.6;emit(m,"info",m.driftArm?"DRIFT READY":"DRIFT OFF");return !!m.driftArm}
+  function armDrift(m){if(m.ended)return false;m.driftArm=m.driftArm>0?0:1.6;emit(m,"info",m.driftArm?"ДРИФТ ГОТОВ":"ДРИФТ ВЫКЛ");return !!m.driftArm}
   function change(m,dir){
     if(m.ended||![-1,1].includes(dir))return false;
     if(m.move){m.queued=dir;return false}

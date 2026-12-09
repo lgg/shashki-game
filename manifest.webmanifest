@@ -2,7 +2,6 @@
   "id": "./",
   "name": "SHASHKI",
   "short_name": "SHASHKI",
-  "lang": "ru",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

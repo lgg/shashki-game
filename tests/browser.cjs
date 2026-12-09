@@ -5,7 +5,7 @@ const base=process.env.GAME_URL||"http://127.0.0.1:4173/";
 const screenshotDir="test-artifacts";
 
 async function smoke(browser,mobile){
-  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,serviceWorkers:"allow"}:{viewport:{width:1280,height:900},serviceWorkers:"allow"});
+  const context=await browser.newContext(mobile?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:"ru-RU",serviceWorkers:"allow"}:{viewport:{width:1280,height:900},locale:"en-US",serviceWorkers:"allow"});
   const errors=[];
   try{
     await context.addInitScript(({mobile})=>{
@@ -16,6 +16,20 @@ async function smoke(browser,mobile){
     await page.goto(base+"?perf=1");
     await page.locator("#menu").waitFor({state:"visible"});
     await page.waitForFunction(()=>document.querySelector("#garageLabel").textContent.length>0);
+    const initial=mobile?"ru":"en",other=mobile?"en":"ru";
+    assert.equal(await page.locator("html").getAttribute("lang"),initial);
+    assert.equal(await page.locator(".wallet small").first().textContent(),mobile?"Монеты":"Coins");
+    await page.locator(mobile?"#langEn":"#langRu").click();
+    assert.equal(await page.locator("html").getAttribute("lang"),other);
+    assert.equal(await page.locator("#mode option").first().textContent(),mobile?"Endless":"Бесконечный");
+    assert.equal(await page.locator("#mode + .select-trigger").getAttribute("aria-label"),mobile?"Mode":"Режим");
+    assert.equal(await page.locator("#paint option").first().textContent(),mobile?"Factory":"Заводской");
+    assert.equal(await page.locator("#start").innerText(),mobile?"PLAY":"ИГРАТЬ");
+    assert.equal(await page.locator(".wallet > div").first().evaluate(el=>getComputedStyle(el).justifyContent),"center");
+    await page.reload();
+    assert.equal(await page.locator("html").getAttribute("lang"),other,"manual locale survives reload");
+    await page.locator(mobile?"#langRu":"#langEn").click();
+    assert.equal(await page.locator("html").getAttribute("lang"),initial);
     const previews=new Set();
     for(let i=0;i<11;i++){
       previews.add(await page.locator("#preview").evaluate(c=>c.toDataURL()));
@@ -55,6 +69,7 @@ async function smoke(browser,mobile){
     await page.locator("#pauseBtn").click();
     await page.locator("#bank").click();
     await page.locator("#result").waitFor({state:"visible"});
+    assert.match(await page.locator("#finalCoins").textContent(),mobile?/монет/:/coins?$/);
     await page.locator("#home").click();
     await page.locator("#menu").waitFor({state:"visible"});
     await page.locator("#controlSwipe").click();
@@ -63,6 +78,7 @@ async function smoke(browser,mobile){
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")));
     assert.equal(stored.controls,mobile?"swipe":"buttons");
+    assert.equal(stored.language,initial);
     assert.ok(Object.keys(stored.records).some(k=>k.startsWith("v4:")));
     if(mobile){
       await context.setOffline(true);

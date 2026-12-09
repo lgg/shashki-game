@@ -2,6 +2,11 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.4.1 — Languages and menu polish
+
+- Added complete Russian and English UI localization, browser language detection and a persistent flag switch.
+- Centered the coin and best-score cards and refreshed the offline cache without changing record categories.
+
 ## 0.4.0 — Gameplay and rendering polish
 
 - Refined model-specific vehicle proportions, body panels, truck cabs, buses and garage framing.

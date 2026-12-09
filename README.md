@@ -13,7 +13,7 @@
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/version-v0.4.0-555555" alt="Version 0.4.0">
+    <img src="https://img.shields.io/badge/version-v0.4.1-555555" alt="Version 0.4.1">
     <img src="https://img.shields.io/badge/status-playable%20preview-orange" alt="Playable preview">
     <img src="https://img.shields.io/badge/platform-browser%20%2F%20PWA-555555" alt="Browser and PWA">
     <img src="https://img.shields.io/badge/runtime%20dependencies-0-43853d" alt="Zero runtime dependencies">
@@ -41,6 +41,7 @@
 | **2.5D visuals** | Detailed procedural vehicle models, responsive perspective camera, lighting, tire trails and adaptive rendering quality. |
 | **Four environments** | Night, day, coast and winter, with automatic environment switching available. |
 | **Flexible controls** | Swipe or use on-screen buttons on mobile; keyboard controls on desktop. Sound and reduced-effects settings are available. |
+| **Languages** | English and Russian, automatic detection and a manual flag switch. |
 | **Local progress** | Personal records, garage selections, coins and preferences are saved in the browser. No account or backend required. |
 
 ## How to play
@@ -57,7 +58,7 @@ Open the [game](https://lgg.github.io/shashki-game/), choose a car, mode, traffi
 
 Hard difficulty gives every vehicle three health points. Records are tracked separately for different run configurations; 0.4.0 uses a new record category because traffic and scoring balance changed. Earlier records remain in local storage.
 
-> SHASHKI is a playable preview. The current game interface is in Russian. It is an arcade game set in a fictional environment, not a real-world driving simulator.
+> SHASHKI is a playable preview. The game supports English and Russian; it detects the browser language and remembers manual selection. It is an arcade game set in a fictional environment, not a real-world driving simulator.
 
 ## Install as an app
 

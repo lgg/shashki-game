@@ -14,7 +14,7 @@ SHASHKI is a static, mobile-first browser game. No package manager, bundler, ext
 | [credits.md](credits.md) | Artwork and research references. |
 | [archive/](archive/README.md) | Historical design and implementation notes. |
 
-The HTML contains a deterministic gameplay model (`createEngine`) and a browser adapter (`browserApp`) for rendering, input and persistence. The game uses local browser storage; records are not intended as trusted competitive scores.
+The HTML contains a deterministic gameplay model (`createEngine`) and a browser adapter (`browserApp`) for rendering, input and persistence. The browser adapter owns RU/EN translations and locale detection; manual language choices are stored independently of gameplay record keys. When adding user-visible labels, update the translation dictionary and browser checks. The game uses local browser storage; records are not intended as trusted competitive scores.
 
 ## Run locally
 
