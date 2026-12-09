@@ -1,0 +1,134 @@
+/* Pit-lane preparation: the car is the hero; settings read as an instrument console. */
+#menu {
+  --pit-rule: #81918d55;
+  --pit-metal: #26363c;
+  --pit-dim: #b4c3bf;
+  --pit-space: 12px;
+  background: linear-gradient(180deg,#10191f,#142027 45%,#0e171d);
+  align-items: start;
+  padding: max(18px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  scrollbar-width: thin;
+  scrollbar-color: #627477 #142027;
+  color: var(--race-ink);
+  font-family: var(--race-type);
+  font-variant-numeric: tabular-nums;
+}
+#menu .sheet { max-width: 420px; margin: auto; display: grid; gap: var(--pit-space); min-width: 0; }
+#menu .brand {
+  margin: 0; text-align: center; font-family: var(--race-text); font-size: clamp(40px,11vw,61px);
+  line-height: .98; font-weight: 1000; font-style: italic; letter-spacing: -.08em; transform: skewX(-4deg); padding-right: 7px;
+}
+#menu .brand:before,#menu .brand:after { content: "//"; color: var(--race-boost); font-size: .43em; vertical-align: middle; margin: 0 8px; }
+#menu .accent { color: var(--race-boost); }
+#menu .sub { margin: -4px 0 0; text-align: center; color: var(--pit-dim); font: 400 12px/1.35 var(--race-text); }
+#menu .wallet { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); border-block: 1px solid var(--pit-rule); }
+#menu .wallet > div { display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 8px 6px; min-width: 0; }
+#menu .wallet > div + div { border-left: 1px solid var(--pit-rule); }
+#menu .wallet .ico { width: 25px; height: 25px; color: var(--race-boost); }
+#menu .wallet > div:first-child .ico { color: var(--gold); }
+#menu .wallet > div > span { min-width: 0; }
+#menu .wallet small { display: block; font-size: 13px; font-weight: 500; color: var(--pit-dim); line-height: 1.15; }
+#menu .wallet b { display: block; font-size: 28px; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+#menu .garage { min-width: 0; border-top: 2px solid #81918d88; border-bottom: 1px solid var(--pit-rule); background: #111d23; }
+#menu .bay-stage { position: relative; height: clamp(142px,23vh,208px); overflow: hidden; background: radial-gradient(ellipse at 50% 62%,#435550 0,#253632 35%,#111d23 80%); }
+#menu .bay-stage::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(118deg,transparent 0 42px,#d1dedb08 42px 43px); pointer-events: none; }
+#menu .bay-stage canvas { display: block; position: relative; width: 100%; height: 100%; }
+#menu .bay-top { position: absolute; inset: 9px 12px auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; pointer-events: none; }
+#menu .bay-mark { display: flex; align-items: center; gap: 7px; color: var(--pit-dim); font-size: 14px; }
+#menu .bay-mark i { width: 13px; height: 14px; background: repeating-linear-gradient(90deg,var(--race-boost) 0 3px,transparent 3px 6px); transform: skewX(-20deg); }
+#menu .car-index { font-size: 15px; color: var(--race-ink); }
+#menu .car-rail { display: grid; grid-template-columns: 48px minmax(0,1fr) 48px; align-items: stretch; background: var(--pit-metal); border-top: 1px solid var(--pit-rule); }
+#menu .car-nav { display: grid; place-items: center; background: #34454b; color: var(--race-boost); min-height: 48px; padding: 0; }
+#menu .car-nav .pit-icon { width: 26px; height: 26px; }
+#menu .car-nav.prev { border-right: 1px solid var(--pit-rule); }
+#menu .car-nav.next { border-left: 1px solid var(--pit-rule); }
+#menu .car-nav:active { background: var(--race-boost); color: var(--race-shadow); }
+#menu .pit-setup { display: grid; gap: 12px; }
+#menu .fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1px; background: var(--pit-rule); border-block: 1px solid var(--pit-rule); }
+#menu .field { display: grid; gap: 3px; min-width: 0; }
+#menu .fields .field { padding: 7px 10px 0; background: #19272e; }
+#menu .field > span { font-size: 14px; font-weight: 500; color: var(--pit-dim); line-height: 1.15; }
+#menu .field-caption { display: flex; align-items: center; gap: 6px; }
+#menu .pit-icon { width: 20px; height: 20px; flex: none; }
+#menu .field-caption .pit-icon { width: 17px; height: 17px; color: #b6c8c4; }
+#menu .select-wrap { position: relative; min-width: 0; }
+#menu .select-wrap select { width: 100%; min-height: 44px; background: #19272e; color: var(--race-ink); border: 0; font: 500 18px/1.2 var(--race-type); }
+#menu .select-wrap.enhanced select { position: absolute; width: 1px; height: 1px; min-height: 0; opacity: 0; pointer-events: none; }
+#menu .select-trigger { width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: space-between; gap: 5px; background: transparent; padding: 2px 0 6px; text-align: left; font: 500 19px/1.15 var(--race-type); color: var(--race-ink); }
+#menu .select-trigger span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu .select-trigger .ico { width: 17px; height: 17px; color: var(--race-boost); }
+#menu .select-trigger[aria-expanded=true] { color: var(--race-boost); }
+#menu .select-trigger[aria-expanded=true] .ico { transform: rotate(180deg); }
+#menu .car-picker .select-trigger { height: 100%; min-height: 48px; display: grid; grid-template-columns: 18px minmax(0,1fr) 18px; gap: 5px; text-align: center; padding: 6px; font-size: clamp(18px,5vw,25px); text-transform: uppercase; }
+#menu .car-picker .select-trigger::before { content: ""; }
+#menu .car-picker .select-trigger .ico { justify-self: center; }
+#menu .select-menu { position: absolute; z-index: 20; top: calc(100% + 2px); left: -1px; right: -1px; max-height: 210px; overflow: auto; overscroll-behavior: contain; background: #26363c; border: 1px solid #81918d88; box-shadow: 0 8px 20px #0008; }
+#menu .select-menu.up { top: auto; bottom: calc(100% + 2px); }
+#menu .select-menu button { display: block; width: 100%; min-height: 44px; padding: 8px 10px; text-align: left; background: transparent; color: var(--race-ink); font: 500 17px/1.2 var(--race-type); overflow-wrap: anywhere; }
+#menu .select-menu button + button { border-top: 1px solid #81918d30; }
+#menu .select-menu button[aria-selected=true] { color: var(--race-boost); box-shadow: inset 3px 0 0 var(--race-boost); background: #142027; }
+#menu .select-menu button:hover { background: #34454b; }
+#menu .seg { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); background: #19272e; border-block: 1px solid var(--pit-rule); }
+#menu .seg button { display: grid; align-content: center; justify-items: center; gap: 4px; min-width: 0; min-height: 47px; padding: 5px 2px; background: transparent; color: var(--pit-dim); font: 500 16px/1.1 var(--race-type); }
+#menu .seg button + button { border-left: 1px solid #81918d30; }
+#menu .seg button[aria-pressed=true] { color: var(--race-boost); background: #293a40; box-shadow: inset 0 -3px 0 var(--race-boost); }
+#menu .flow-mark { height: 13px; display: flex; align-items: end; gap: 3px; transform: skewX(-18deg); }
+#menu .flow-mark i { width: 5px; height: 13px; background: currentColor; }
+#menu .packrow { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 7px; border-block: 1px solid var(--pit-rule); padding: 3px 0; }
+#menu .packlabel { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--race-ink); font-size: 16px; }
+#menu .packlabel .ico { width: 19px; height: 19px; color: var(--race-shield); }
+#menu #packs { color: var(--race-shield); font-weight: 600; font-size: 21px; margin-left: auto; }
+#menu #buyPack { min-height: 44px; padding: 7px 10px; color: var(--gold); background: var(--pit-metal); font: 500 16px/1.15 var(--race-type); }
+#menu .control-field > span { text-align: center; color: var(--race-ink); font-size: 16px; }
+#menu .control-choice { grid-template-columns: repeat(4,minmax(0,1fr)); }
+#menu .control-choice button { min-height: 58px; font-size: 15px; }
+#menu .control-choice .pit-icon { width: 24px; height: 24px; }
+#menu .switches { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.3fr) 44px; align-items: stretch; gap: 1px; background: #81918d30; border-block: 1px solid var(--pit-rule); }
+#menu .switch { display: flex; align-items: center; justify-content: center; gap: 5px; padding: 5px 4px; min-height: 44px; min-width: 0; background: #19272e; cursor: pointer; color: var(--pit-dim); font-size: 13px; line-height: 1.15; }
+#menu .switch .pit-icon { width: 16px; height: 16px; }
+#menu .switch:has(input:checked) { color: var(--race-ink); }
+#menu .switch input,#menu .packlabel input { appearance: none; position: relative; width: 20px; height: 20px; margin: 0; flex: none; background: #142027; border: 1px solid #81918d88; cursor: pointer; }
+#menu .switch input:checked,#menu .packlabel input:checked { background: var(--race-boost); border-color: var(--race-boost); }
+#menu .switch input:checked::before,#menu .packlabel input:checked::before { content: ""; position: absolute; width: 9px; height: 5px; border-left: 2px solid #17220d; border-bottom: 2px solid #17220d; transform: rotate(-45deg); top: 4px; left: 4px; }
+#menu input:disabled { opacity: .42; cursor: default; }
+#menu .language-toggle { display: grid; place-items: center; padding: 0; background: #19272e; min-width: 44px; min-height: 44px; }
+#menu .language-toggle svg { width: 26px; height: 18px; }
+#menu .notice { margin: 0; font-size: 14px; text-align: center; color: var(--gold); }
+#menu .notice:empty { display: none; }
+#menu .pit-launch { display: grid; grid-template-columns: 28px minmax(0,1fr) 28px; align-items: center; justify-items: center; gap: 8px; width: 100%; min-height: 60px; padding: 8px 16px; color: #17220d; background: var(--race-boost); clip-path: polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); font: 600 27px/1.15 var(--race-type); letter-spacing: .035em; }
+#menu .pit-launch .pit-icon { width: 28px; height: 28px; }
+#menu .pit-launch:active { transform: translateY(1px); }
+#menu .install { min-height: 44px; color: var(--race-ink); background: var(--pit-metal); font-size: 16px; }
+#menu .guide { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px; }
+#menu .guide > div { display: grid; justify-items: center; align-content: start; gap: 4px; text-align: center; font-size: 12px; line-height: 1.2; color: var(--pit-dim); }
+#menu .guide .ico { width: 21px; height: 21px; color: var(--race-ink); }
+#menu .keycap { min-height: 24px; display: inline-flex; align-items: center; padding: 2px 3px; background: #26363c; border-bottom: 2px solid #81918d88; color: var(--race-ink); font-size: 11px; white-space: nowrap; }
+#menu .version { margin: 0; text-align: center; color: var(--pit-dim); font-size: 11px; }
+#menu button:focus-visible,#menu input:focus-visible { outline: 2px solid var(--race-boost); outline-offset: -2px; }
+#menu .pit-launch:focus-visible { outline-color: #17220d; outline-offset: -4px; }
+@media (hover:hover) {
+  #menu .car-nav:hover,#menu .language-toggle:hover,#menu #buyPack:not(:disabled):hover { background: #40545a; }
+  #menu .seg button[aria-pressed=false]:hover { color: var(--race-ink); background: #223139; }
+  #menu .pit-launch:hover { background: #ddff9a; }
+}
+@media (max-width:350px) {
+  #menu { padding-inline: 10px; --pit-space: 10px; }
+  #menu .brand:before,#menu .brand:after { margin: 0 5px; }
+  #menu .fields .field { padding-inline: 7px; }
+  #menu .select-trigger { font-size: 17px; }
+  #menu .switch { font-size: 12px; gap: 3px; }
+  #menu .switch .pit-icon { display: none; }
+  #menu .control-choice button { font-size: 13px; }
+  #menu .packlabel { font-size: 14px; }
+}
+@media (max-height:740px) {
+  #menu { padding-block: 12px; --pit-space: 9px; }
+  #menu .brand { font-size: clamp(37px,10vw,46px); }
+  #menu .bay-stage { height: clamp(118px,20vh,148px); }
+  #menu .wallet > div { padding-block: 5px; }
+  #menu .wallet b { font-size: 25px; }
+  #menu .pit-setup { gap: 8px; }
+  #menu .control-choice button { min-height: 50px; }
+  #menu .control-choice .pit-icon { width: 20px; height: 20px; }
+  #menu .pit-launch { min-height: 54px; }
+}

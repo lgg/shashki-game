@@ -2,6 +2,12 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.6.0 — Pit-lane garage redesign
+
+- Rebuilt the garage around the vehicle preview, an integrated model picker and a shared wallet/record instrument strip.
+- Replaced rounded form chrome with a compact motorsport setup console, icon-led selectors and traffic/input indicators, coherent switches and the shared race-action styling.
+- Kept all cars, paint purchases, extra shields, settings, record keys, languages and game mechanics intact; improved dropdown viewport handling and offline caching.
+
 ## 0.5.3 — Results screen refinement
 
 - Increased the visual prominence of the score label, quieted the coin reward, and separated the heading, score, statistics and actions with responsive vertical spacing.

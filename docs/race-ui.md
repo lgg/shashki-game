@@ -22,3 +22,7 @@ References consulted: [frontend-design](https://github.com/anthropics/skills/tre
 ### Results composition (0.5.3)
 
 Treat the results as a race timing sheet: title, clearly labeled score, secondary coin reward, six aligned metric rows, then actions. Use the existing asphalt/white/lime/gold palette without adding cards or glow. Keep the score caption larger than the payout text (23/17 px, compact 20/17), labels at 18 px and values at 23 px, with equal-sized vector icons and 26–36 px section spacing on taller screens; compact screens retain separation and allow vertical scroll. Check both locales and the 320 px viewport.
+
+### Pit-lane garage (0.6.0)
+
+The main screen follows the race interface rather than a web form: logo, centered wallet/record strip, vehicle bay with integrated previous/model-list/next rail, a two-by-two setup console, traffic and input selectors, shield/utility controls, and a single lime launch action. The car is the primary visual. Use the existing asphalt, metal, white, lime, blue and gold tokens; Oswald for instrument labels and values, the original SHASHKI wordmark, and the same vector icon family as the race. Selected controls use a shared lime underline, not separate rounded tiles. Native selects remain as a fallback; enhanced lists retain keyboard navigation and use the actual scroll viewport to choose their opening direction. Compact layouts scroll naturally, keep touch targets at least 44 px, and keep all options accessible. Styles live in `garage-ui.css` and are cached offline.
