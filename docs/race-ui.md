@@ -9,7 +9,7 @@ The visual source is the asphalt, lane markings and compact motorsport dashboard
 - Self-hosted Oswald 200–700 for race numerals and menus (Latin and Cyrillic); original garage typography remains. Labels 11–13px, values 13–25px, score 32–46px, menu title 35–48px.
 - 8–12px edge insets plus safe-area constraints. Score and HP first; location/difficulty and aligned time/distance in second row. Pause is a separate tactile round control. Steering paddles flank a connected three-action dock; swipe mode hides paddles.
 - Actual state drives health pips, numeric HP, drift/boost/shield indicators. Disabled, active, armed, pressed and focus-visible are distinct; color is never the only status cue.
-- Pause uses a run summary, one bright resume action, and straight rectangular secondary actions with matching type and icon geometry. Result actions share the same components. Keyboard Tab stays inside modal; Escape resumes play.
+- Pause uses a centered heading and two large centered metrics with pictograms, one bright resume action, and straight rectangular secondary actions with quieter system typography and centered labels. Results use a single six-row timing sheet rather than disconnected cards; primary and garage actions share centered typography. Auto input mode resolves to keyboard on desktop and swipes on mobile; explicit Keys, Swipes or Buttons are selectable in both garage and pause. Keyboard hints follow the resolved mode, not viewport width or mouse hover. Existing keyboard shortcuts still work in touch modes. Keyboard Tab stays inside modal; Escape resumes play.
 
 ## Implementation and verification
 

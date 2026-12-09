@@ -9,7 +9,7 @@ async function smoke(browser,mobile){
   const errors=[];
   try{
     await context.addInitScript(({mobile})=>{
-      if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",controls:mobile?"swipe":"buttons",sound:false}));
+      if(!localStorage.getItem("shashki.mvp.v1"))localStorage.setItem("shashki.mvp.v1",JSON.stringify({car:"sedan",lanes:12,difficulty:"hard",sound:false}));
     },{mobile});
     const page=await context.newPage();
     page.on("pageerror",error=>errors.push(String(error)));
@@ -26,6 +26,8 @@ async function smoke(browser,mobile){
     assert.equal((await toggle.innerText()).trim(),"");
     assert.equal(await page.locator("#dev").count(),0);
     assert.equal(await page.locator("#lanes").inputValue(),"12");
+    assert.equal(await page.locator("#controlAuto").getAttribute("aria-pressed"),"true");
+    assert.equal(await page.locator("#stage").getAttribute("data-controls"),mobile?"swipe":"keyboard");
     assert.deepEqual(await page.locator("#lanes option").evaluateAll(nodes=>nodes.map(n=>Number(n.value))),Array.from({length:10},(_,i)=>i+3));
     await toggle.click();
     assert.equal(await toggle.getAttribute("data-target"),initial);
@@ -50,6 +52,8 @@ async function smoke(browser,mobile){
     await page.locator("#start").click();
     await page.locator("#hud").waitFor({state:"visible"});
     assert.equal(await page.locator("#hp").textContent(),"3/3");
+    assert.equal(await page.locator("#controls .control-key:visible").count(),mobile?0:5);
+    assert.equal(await page.locator(".race-readout").first().evaluate(e=>getComputedStyle(e).textAlign),"center");
     assert.equal(await page.locator("#healthTrack .filled").count(),3);
     assert.equal(await page.locator("#healthTrack").getAttribute("aria-valuenow"),"3");
     assert.equal(await page.locator("#nitro").evaluate(e=>e.style.getPropertyValue("--charge")),"1");
@@ -92,10 +96,28 @@ async function smoke(browser,mobile){
     assert.equal(await page.locator("#resume").evaluate(e=>e===document.activeElement),true);
     assert.equal(await page.locator("#pauseDistance").textContent(),await page.locator("#distance").textContent());
     await page.keyboard.press("Shift+Tab");
-    assert.equal(await page.locator("#quit").evaluate(e=>e===document.activeElement),true);
+    assert.equal(await page.locator("#pauseControlButtons").evaluate(e=>e===document.activeElement),true);
     await page.keyboard.press("Tab");
     assert.equal(await page.locator("#resume").evaluate(e=>e===document.activeElement),true);
+    assert.equal(await page.locator(".race-menu-heading").first().evaluate(e=>getComputedStyle(e).justifyContent),"center");
+    assert.equal(await page.locator("#bank").evaluate(e=>getComputedStyle(e).textAlign),"center");
+    assert.equal(await page.locator(".summary-metric").first().evaluate(e=>getComputedStyle(e).justifyItems),"center");
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-pause.png"});
+    const beforeMode=await page.locator("#pauseDistance").textContent();
+    await page.locator("#pauseControlButtons").click();
+    assert.equal(await page.locator("#stage").getAttribute("data-controls"),"buttons");
+    assert.equal(await page.locator("#controlButtons").getAttribute("aria-pressed"),"true");
+    assert.equal(await page.locator("#pauseDistance").textContent(),beforeMode);
+    await page.locator("#resume").click();
+    assert.equal(await page.locator("#controls .control-key:visible").count(),0);
+    assert.equal(await page.locator("#left").isVisible(),true);
+    await page.locator("#pauseBtn").click();
+    await page.locator("#pauseControlKeyboard").click();
+    await page.locator("#resume").click();
+    assert.equal(await page.locator("#controls .control-key:visible").count(),5);
+    await page.locator("#pauseBtn").click();
+    await page.locator("#pauseControlAuto").click();
+    assert.equal(await page.locator("#stage").getAttribute("data-controls"),mobile?"swipe":"keyboard");
     const distance=await page.locator("#distance").textContent();
     await page.waitForTimeout(200);
     assert.equal(await page.locator("#distance").textContent(),distance);
@@ -104,6 +126,9 @@ async function smoke(browser,mobile){
     await page.locator("#bank").click();
     await page.locator("#result").waitFor({state:"visible"});
     assert.match(await page.locator("#finalCoins").textContent(),mobile?/монет/:/coins?$/);
+    assert.equal(await page.locator("#stats .race-stat").count(),6);
+    assert.equal(await page.locator("#home").evaluate(e=>getComputedStyle(e).textTransform),"uppercase");
+    assert.equal(await page.locator("#home").evaluate(e=>getComputedStyle(e).textAlign),"center");
     await page.screenshot({path:screenshotDir+"/"+(mobile?"mobile":"desktop")+"-result.png"});
     await page.locator("#home").click();
     await page.locator("#menu").waitFor({state:"visible"});
@@ -112,7 +137,7 @@ async function smoke(browser,mobile){
     if(!mobile)await page.locator("#controlButtons").click();
     await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);
     const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem("shashki.mvp.v1")));
-    assert.equal(stored.controls,mobile?"swipe":"buttons");
+    assert.equal(stored.controlMode,mobile?"swipe":"buttons");
     assert.equal(stored.language,initial);
     assert.equal(stored.lanes,12);
     assert.equal("dev" in stored,false);
@@ -121,6 +146,7 @@ async function smoke(browser,mobile){
       await context.setOffline(true);
       await page.reload({waitUntil:"load"});
       await page.locator("#menu").waitFor({state:"visible"});
+      assert.equal(await page.locator("#controlSwipe").getAttribute("aria-pressed"),"true");
       await page.locator("#start").click();
       await page.locator("#hud").waitFor({state:"visible"});
       assert.equal(await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].some(f=>f.family==="Oswald"&&f.status==="loaded")}),true);
