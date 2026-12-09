@@ -2,6 +2,11 @@
 
 User-facing changes in SHASHKI. For historical engineering notes, see the [documentation archive](docs/archive/README.md).
 
+## 0.5.3 — Results screen refinement
+
+- Increased the visual prominence of the score label, quieted the coin reward, and separated the heading, score, statistics and actions with responsive vertical spacing.
+- Refined result pictograms, label sizing and alignment while retaining the existing numerical style and game mechanics.
+
 ## 0.5.2 — Menu typography and control selector polish
 
 - Replaced ambiguous score pictograms and refined the left column of the results sheet with consistent race iconography and larger Oswald labels.

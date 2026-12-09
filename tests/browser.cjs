@@ -143,6 +143,15 @@ async function smoke(browser,mobile){
     assert.match(await page.locator("#finalCoins").textContent(),mobile?/монет/:/coins?$/);
     assert.equal(await page.locator("#stats .race-stat").count(),6);
     assert.equal(await page.locator("#stats .stat-icon").count(),6);
+    assert.equal(await page.locator("#finalScore").getAttribute("aria-labelledby"),"resultScoreLabel");
+    const resultLayout=()=>page.locator("#result").evaluate(root=>{
+      const q=s=>root.querySelector(s), rect=s=>q(s).getBoundingClientRect(), font=s=>parseFloat(getComputedStyle(q(s)).fontSize);
+      return {scoreCaption:font(".result-score-caption"),coins:font(".resultcoin"),headingGap:rect(".result-hero").top-rect(".race-menu-heading").bottom,statsGap:rect("#stats").top-rect(".result-hero").bottom,actionsGap:rect(".race-menu-actions").top-rect("#stats").bottom,icons:[...root.querySelectorAll(".stat-icon")].every(e=>e.getBoundingClientRect().width===24&&e.getBoundingClientRect().height===24)};
+    });
+    const layout=await resultLayout();
+    assert.ok(layout.scoreCaption>=20&&layout.scoreCaption>layout.coins,"score caption must outrank coin reward");
+    assert.ok(layout.headingGap>=18&&layout.statsGap>=24&&layout.actionsGap>=24,"result sections need visual separation");
+    assert.ok(layout.icons,"all metric pictograms must share the same size");
     assert.match(await page.locator("#stats small").first().evaluate(e=>getComputedStyle(e).fontFamily),/Oswald/);
     assert.equal(await page.locator("#home").evaluate(e=>getComputedStyle(e).textTransform),"uppercase");
     assert.equal(await page.locator("#home").evaluate(e=>getComputedStyle(e).textAlign),"center");
@@ -150,6 +159,11 @@ async function smoke(browser,mobile){
     if(mobile){
       await page.setViewportSize({width:320,height:640});
       assert.equal(await page.locator("#stats").evaluate(e=>e.scrollWidth<=e.clientWidth),true);
+      const compact=await resultLayout();
+      assert.ok(compact.scoreCaption>compact.coins&&compact.headingGap>=18&&compact.statsGap>=20&&compact.actionsGap>=20);
+      await page.locator("#home").scrollIntoViewIfNeeded();
+      assert.equal(await page.locator("#home").isVisible(),true);
+      await page.locator("#result").evaluate(e=>e.scrollTop=0);
       await page.screenshot({path:screenshotDir+"/mobile-320-result.png"});
       await page.setViewportSize({width:390,height:844});
     }
